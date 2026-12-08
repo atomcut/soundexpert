@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/hero.png" alt="SoundExpert, the sound design skill for AI agents: a ball hitting the floor with a waveform rising from the point of contact" width="100%">
+  <img src="docs/images/hero.png" alt="SoundExpert logo and the install command npx skills add atomcut/soundexpert above a waveform with marked hit points" width="100%">
 </p>
 
 <h1 align="center">SoundExpert: the sound design skill for AI agents</h1>
@@ -35,7 +35,7 @@ never measure loudness. SoundExpert gives them the method a professional sound
 designer uses, from film theory and psychoacoustics to loudness targets per
 platform. It also includes tools to measure what the agent made.
 
-[![The same clip and the same prompt, with and without SoundExpert. Sound on.](docs/images/with-without.png)](docs/media/with-vs-without-cartoon-bounce.mp4)
+[![Without the skill: a blip on every keyframe. With SoundExpert: three designed hits and room to breathe. Click to watch with sound.](docs/images/with-without.png)](docs/media/with-vs-without-cartoon-bounce.mp4)
 
 <sub>Same model, same clip, same prompt. Left without the skill, right with it. Click for the video, sound on. Rerun it yourself with <a href="evals/">the benchmark</a>.</sub>
 
@@ -77,8 +77,6 @@ levels and their status. Because the design lives in one JSON file, the same
 plan can be applied in AtomCut, DaVinci Resolve, Premiere, a game engine or
 plain ffmpeg, and re-run without losing work.
 
-<p align="center"><img src="docs/images/spotting.png" alt="Spotting: markers drop from picture frames onto the sound track, bigger markers for more important moments" width="49%"> <img src="docs/images/layers.png" alt="One designed impact sound split into transient, body, tail and sweetener layers aligned on a sync line" width="49%"></p>
-
 The skill is a tree, so an agent reads only what the current step needs:
 [`SKILL.md`](skills/soundexpert/SKILL.md) is about 100 lines and routes to
 [method](skills/soundexpert/references/method/),
@@ -90,8 +88,6 @@ The skill is a tree, so an agent reads only what the current step needs:
 [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Sound design styles: trailers, motion graphics, games, UI, cartoons, shorts
-
-<p align="center"><img src="docs/images/styles-map.png" alt="A map of sound design styles drawn as constellations" width="70%"></p>
 
 There are 22 styles, each with its own density, realism, sync rules, palette,
 signature moves and mistakes to avoid:
@@ -118,7 +114,9 @@ ducking, dynamics, stereo and delivery each have their own page in
 | No editor at all | [ffmpeg](skills/soundexpert/references/adapters/ffmpeg.md) via `se.py mix` |
 | AtomCut | [atomcut](skills/soundexpert/references/adapters/atomcut.md): applies a whole cue sheet in one step |
 | DaVinci Resolve, Premiere, Avid | [OpenTimelineIO](skills/soundexpert/references/adapters/otio.md), [Resolve](skills/soundexpert/references/adapters/davinci-resolve.md), [Premiere](skills/soundexpert/references/adapters/premiere.md) |
-| After Effects, Final Cut, CapCut, Remotion | [after-effects](skills/soundexpert/references/adapters/after-effects.md), [final-cut](skills/soundexpert/references/adapters/final-cut.md), [capcut](skills/soundexpert/references/adapters/capcut.md), [remotion](skills/soundexpert/references/adapters/remotion.md) |
+| HyperFrames, Remotion, OpenMontage | [hyperframes](skills/soundexpert/references/adapters/hyperframes.md), [remotion](skills/soundexpert/references/adapters/remotion.md), [openmontage](skills/soundexpert/references/adapters/openmontage.md) |
+| After Effects, Final Cut, CapCut | [after-effects](skills/soundexpert/references/adapters/after-effects.md), [final-cut](skills/soundexpert/references/adapters/final-cut.md), [capcut](skills/soundexpert/references/adapters/capcut.md) |
+| Any other tool | [the universal path](skills/soundexpert/references/adapters/README.md): one mix, stems or cue by cue |
 | Unity, Unreal, Godot, FMOD, Wwise | [unity](skills/soundexpert/references/adapters/unity.md), [unreal](skills/soundexpert/references/adapters/unreal.md), [godot](skills/soundexpert/references/adapters/godot.md), [fmod](skills/soundexpert/references/adapters/fmod.md), [wwise](skills/soundexpert/references/adapters/wwise.md) |
 
 ### The headless tools
@@ -146,8 +144,6 @@ uses UCS categories and words that make searches hit.
 rules for YouTube Content ID, client work and attribution.
 
 ## It learns how you work
-
-<p align="center"><img src="docs/images/learning.png" alt="A designer's notebook of waveform sketches, some kept and some crossed out" width="70%"></p>
 
 After every piece, the agent notes what you kept and what you rejected, with
 evidence, in a short profile (`~/.soundexpert/profile.md`, or per project). It

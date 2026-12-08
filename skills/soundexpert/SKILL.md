@@ -48,10 +48,12 @@ Treat → Source → Build → Level in one breath.
 
 ## Applying it in a tool
 
-Read the adapter for the tool you are driving, only that one:
-`references/adapters/<tool>.md` (atomcut, ffmpeg, davinci-resolve, premiere,
-after-effects, final-cut, capcut, remotion, unity, unreal, godot, fmod, wwise).
-No editor? `scripts/se.py mix` renders the cue sheet with ffmpeg.
+Read only the adapter for the tool you are driving:
+`references/adapters/<tool>.md`. Adapters cover atomcut, ffmpeg, otio,
+davinci-resolve, premiere, after-effects, final-cut, capcut, remotion,
+hyperframes, openmontage, unity, unreal, godot, fmod and wwise. For any other
+tool, read `references/adapters/README.md`: one mix, stems or cue by cue, all
+through ffmpeg. With no editor at all, `scripts/se.py mix` renders the cue sheet.
 
 ## Hard rules
 
