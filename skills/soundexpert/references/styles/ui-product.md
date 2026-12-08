@@ -4,7 +4,7 @@ name: UI and product interface
 family: interface
 ---
 
-> Read when: the brief matches app/product screen recordings, product demos, interface sound sets, or sounds for a real UI.
+> Read when: the brief matches app product demos, designed interface sound sets, or sounds for a real UI (for desktop/phone captures read `screen-recording.md`).
 
 ## Feel
 Precise, quiet, consistent: sound confirms an action and never draws

@@ -10,6 +10,7 @@ or runtime error (missing file, ffmpeg failed).
   se.py loudness FILE [--platform ID]  integrated LUFS, LRA, true peak (BS.1770)
   se.py validate CUES.json             schema + invariants of a cue sheet
   se.py mix CUES.json -o mix.wav       render the cue sheet (and mux onto video)
+  se.py synth RECIPE -o out.wav        physically-modelled sound (no ffmpeg needed)
 
 Run `se.py <command> --help` for each command's options and examples.
 """
@@ -25,7 +26,7 @@ import sys
 import tempfile
 from array import array
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCHEMA_PATH = os.path.join(HERE, "..", "schemas", "cue-sheet.schema.json")
 SR = 48000
@@ -1153,6 +1154,48 @@ def cmd_mix(a):
     return 0 if ok else 1
 
 
+def cmd_synth(a):
+    import synth
+    if a.list or not a.recipe:
+        out({"recipes": synth.describe(), "materials": synth.MATERIALS})
+        return 0
+    if not a.output:
+        raise SEError("synth needs -o OUTPUT.wav")
+    given = {}
+    for kv in a.param or []:
+        if "=" not in kv:
+            raise SEError("-p expects key=value, got %r" % kv)
+        k, v = kv.split("=", 1)
+        given[k.strip()] = v.strip()
+    try:
+        _, _, ucs, defaults = synth.RECIPES[a.recipe] if a.recipe in synth.RECIPES else (None, None, None, None)
+        if defaults is None:
+            raise ValueError("unknown recipe %r (try: %s)" % (a.recipe, ", ".join(sorted(synth.RECIPES))))
+        base = synth.coerce(defaults, given)
+        import random as _r
+        files = []
+        n = max(1, a.variations)
+        stem, ext = os.path.splitext(a.output)
+        d = os.path.dirname(os.path.abspath(a.output))
+        os.makedirs(d, exist_ok=True)
+        for i in range(n):
+            seed = a.seed + i
+            params = base if i == 0 else synth.jittered(base, defaults, _r.Random(seed * 7919), a.jitter)
+            L, R, info = synth.render(a.recipe, params, seed=seed, loop=a.loop)
+            path = a.output if n == 1 else "%s_%02d%s" % (stem, i + 1, ext or ".wav")
+            synth.write_wav(path, L, R)
+            prm = " ".join("-p %s=%s" % (k, (round(v, 4) if isinstance(v, float) else v)) for k, v in sorted(params.items()))
+            files.append(dict(info, path=path, seed=seed, params=params, peak_dbfs=-1.0,
+                              generate={"tool": "procedural",
+                                        "prompt": "se.py synth %s %s --seed %d%s" % (a.recipe, prm, seed, " --loop" if a.loop else ""),
+                                        "seed": seed, "model": "se.py synth " + __version__, "params": params}))
+    except ValueError as e:
+        raise SEError(str(e))
+    out({"recipe": a.recipe, "ucs": ucs, "loop": a.loop, "files": files,
+         "license": {"source": "procedural", "terms": "generated"}})
+    return 0
+
+
 # -------------------------------------------------------------------------- cli
 
 EPILOG = {
@@ -1214,6 +1257,19 @@ what it does, in order:
     then verify the muxed audio against the mix (result in "export_check")
 output JSON: placements (start/end/sync per cue), measured loudness, checks.
 exit 0 if loudness and true peak are in spec, 1 if not, 2 on error.""",
+    "synth": """examples:
+  se.py synth --list                                   recipes, parameters, materials
+  se.py synth rack -o sfx/c4_rack.wav                  pistol slide rack (sync = slam home)
+  se.py synth ratchet -o r.wav -p rate_hz=22 -p duration=1.5 --variations 4
+  se.py synth motor -o m.wav -p rpm=1450 -p teeth=32 -p spin_down=0 --loop
+  se.py synth whoosh -o w.wav -p mode=swing -p speed=30 -p diameter=0.005 -p tone=0.6
+  se.py synth drag -o d.wav -p duration=0.62           sync = the drop
+every recipe is an exciter (Hertz contact pulse, friction, turbulence) driving a
+resonator (modal body with a material loss factor, or a moving filter), so the
+numbers mean physics: rpm -> mesh Hz, height -> bounce times, speed -> Doppler.
+output: 48 kHz 24-bit stereo, peak -1 dBFS, deterministic per --seed.
+JSON per file: sync_point_s (write into the cue), marks (every named contact),
+and generate{} ready for cue.query.generate. Needs no ffmpeg.""",
 }
 
 
@@ -1269,6 +1325,17 @@ def build_parser():
     m.add_argument("--bit-depth", choices=["16", "24", "32f"], default="24", help="output sample format (default 24)")
     m.add_argument("--print-graph", action="store_true", help="print the ffmpeg filter graph to stderr")
     m.set_defaults(func=cmd_mix)
+
+    y = sub.add_parser("synth", help="physically-modelled procedural sound (mechanisms, machines, air, UI)", epilog=EPILOG["synth"], formatter_class=fmt)
+    y.add_argument("recipe", nargs="?", help="recipe name (see --list)")
+    y.add_argument("-o", "--output", help="output WAV path")
+    y.add_argument("-p", "--param", action="append", metavar="KEY=VALUE", help="recipe parameter (repeatable)")
+    y.add_argument("--seed", type=int, default=1, help="random seed (default 1); same seed = same file")
+    y.add_argument("--variations", type=int, default=1, help="render N round-robin variations: OUT_01.wav ...")
+    y.add_argument("--jitter", type=float, default=0.04, help="parameter spread between variations (default 0.04 = +-4%%)")
+    y.add_argument("--loop", action="store_true", help="fold the tail into the head: seamless loop (beds/machines)")
+    y.add_argument("--list", action="store_true", help="print every recipe with its parameters")
+    y.set_defaults(func=cmd_synth)
     return p
 
 
@@ -1279,7 +1346,7 @@ def main(argv=None):
         parser.print_help(sys.stderr)
         return 2
     try:
-        if a.cmd != "validate":
+        if a.cmd not in ("validate", "synth"):
             need_ffmpeg()
         return a.func(a)
     except SEError as e:

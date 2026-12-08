@@ -52,7 +52,8 @@ Rules of the contract:
 ## Taxonomies (shared vocabulary — extend, never fork)
 
 **Moment kinds** (what happened on screen): `cut`, `appear`, `disappear`,
-`impact`, `move`, `transform`, `text`, `ui`, `beat` (story turn, reveal,
+`impact`, `mechanism` (one action of several contacts: reload, latch, machine
+cycle), `move`, `transform`, `text`, `ui`, `beat` (story turn, reveal,
 punchline), `rhythm` (music beat), `place` (location or time change), `speech`,
 `silence` (an intentional drop). One list, in the schema enum.
 
@@ -69,6 +70,13 @@ sync), `body` (the weight), `tail` (space and decay), `sweetener` (character).
 **Search vocabulary**: the Universal Category System (UCS) — the industry
 standard used by Soundly, BaseHead, Soundminer and most libraries. We adopt it;
 we do not invent categories.
+
+**Families** are the physics of one kind of sound — what excites it, what
+resonates, at what rates and decays: `mechanisms`, `firearms-handling`,
+`industrial`, `tools-satisfying`, `impacts`, `whoosh`, `wind`,
+`ui-interaction`, `desktop-gestures`. One file each in
+`references/families/`; a cue names its family in `cue.family`. Styles set
+the dials of a whole piece; families are reused across styles.
 
 **Styles** are a registry: one file per style in `references/styles/`, all
 from `schemas/style.template.md`, each with a stable `id`. A user's learned
@@ -87,6 +95,7 @@ One CLI, subcommands:
 | `loudness`   | Integrated LUFS, LRA, true peak (BS.1770 via ffmpeg `ebur128`).         |
 | `validate`   | Checks a cue sheet against the schema and its invariants.               |
 | `mix`        | Renders a cue sheet to a WAV (and muxes onto the video) with ffmpeg.    |
+| `synth`      | Physically-modelled sounds (modal bodies, contact, friction, turbulence) with exact sync points; pure Python, in `scripts/synth.py`. |
 
 `mix` makes the skill useful with no editor at all.
 
@@ -107,12 +116,13 @@ skills/soundexpert/
   references/method/        01,02,03,05 → craft lane · 04 → sources lane · 06,07 → mix lane
   references/craft/         theory, perception, sync science      (craft lane)
   references/styles/        the style registry                    (craft lane)
+  references/families/      physics of sound families             (craft lane)
   references/sources/       libraries, generators/, vocabulary, licensing, organising (sources lane)
   references/mix/           loudness, leveling, masking, ducking, delivery (mix lane)
   references/adapters/      atomcut.md (atomcut lane) · ffmpeg.md (mix lane) · others (sources lane)
   references/learn/         learning.md                           (atomcut lane)
   schemas/                  cue sheet, style + profile templates  (orchestrator)
-  scripts/se.py + tests     (mix lane)
+  scripts/se.py + tests     (mix lane) · scripts/synth.py (craft lane: physics models)
 research/                   one notes file per lane, with sources (each lane)
 evals/                      with vs without benchmark             (mix lane)
 distribution: AGENTS.md, .claude-plugin/, package.json, bin/, docs/INSTALL.md (distribution lane)

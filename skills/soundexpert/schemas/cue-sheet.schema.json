@@ -113,8 +113,10 @@
               "rhythm",
               "place",
               "speech",
-              "silence"
-            ]
+              "silence",
+              "mechanism"
+            ],
+            "description": "mechanism = one action made of several contacts (reload, latch, ratchet run, machine cycle): t is the hero contact; spot the others as weight-3 impacts or let one designed cue carry them."
           },
           "weight": {
             "enum": [
@@ -186,6 +188,10 @@
           "group": {
             "type": "string",
             "description": "Cues sharing a group are one designed sound (layers)."
+          },
+          "family": {
+            "type": "string",
+            "description": "Sound family id from references/families/ (mechanisms, firearms-handling, industrial, tools-satisfying, impacts, whoosh, wind, ui-interaction, screen-recording). The physics and anatomy this cue follows."
           },
           "anchor": {
             "oneOf": [

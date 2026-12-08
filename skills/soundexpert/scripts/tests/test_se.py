@@ -316,3 +316,91 @@ class NoMedia(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Synth(unittest.TestCase):
+    """se.py synth: pure Python, no ffmpeg. Checks the physics, not just that files appear."""
+
+    @classmethod
+    def setUpClass(cls):
+        import synth
+        cls.s = synth
+        cls.tmp = tempfile.mkdtemp(prefix="se_synth_")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def peak_near(self, x, t, win=0.004):
+        i, w = int(t * 48000), int(win * 48000)
+        return max(abs(v) for v in x[max(0, i - 48):i + w])
+
+    def test_every_recipe_renders_at_minus_one_dbfs(self):
+        for name in self.s.RECIPES:
+            defaults = self.s.RECIPES[name][3]
+            L, R, info = self.s.render(name, self.s.coerce(defaults, {}), seed=3)
+            pk = max(max(abs(v) for v in L), max(abs(v) for v in R))
+            self.assertAlmostEqual(20 * math.log10(pk), -1.0, places=2, msg=name)
+            self.assertTrue(0 <= info["sync_point_s"] < info["duration_s"], name)
+
+    def test_sync_point_is_the_loudest_contact(self):
+        for name in ("rack", "latch", "mag", "drag", "toggle", "click", "key", "pump"):
+            d = self.s.RECIPES[name][3]
+            L, _, info = self.s.render(name, self.s.coerce(d, {}), seed=1)
+            sync = self.peak_near(L, info["sync_point_s"])
+            self.assertGreater(sync, 0.85, "%s: sync event is not the hero" % name)
+
+    def test_travel_sits_under_the_seat(self):
+        """families/mechanisms.md: travel friction peaks >= 10 dB under the seat."""
+        cases = {"rack": lambda i: (0.02, i["marks"]["rear"] - 0.005),
+                 "mag": lambda i: (0.03, i["sync_point_s"] - 0.01),
+                 "latch": lambda i: (0.012, i["marks"]["detent"] - 0.002),
+                 "pump": lambda i: (0.02, i["marks"]["rear"] - 0.005)}
+        for name, span in cases.items():
+            L, _, info = self.s.render(name, self.s.coerce(self.s.RECIPES[name][3], {}), seed=1)
+            a, b = span(info)
+            travel = max(abs(v) for v in L[int(a * 48000):int(b * 48000)])
+            seat = self.peak_near(L, info["sync_point_s"])
+            self.assertLess(20 * math.log10(travel / seat), -10, name)
+
+    def test_gear_mesh_frequency_is_teeth_times_rps(self):
+        d = self.s.RECIPES["motor"][3]
+        p = self.s.coerce(d, {"rpm": "1500", "teeth": "40", "slots": "0", "mains": "0",
+                              "rattle": "0", "spin_up": "0.01", "spin_down": "0", "duration": "1"})
+        L, _, _ = self.s.render("motor", p, seed=1)
+        x = L[4800:4800 + 4800]  # 100 ms: 1000 Hz -> 100 cycles -> ~200 zero crossings
+
+        zc = sum(1 for a, b in zip(x, x[1:]) if a <= 0 < b)
+        self.assertAlmostEqual(zc / 0.1, 1000, delta=60)
+
+    def test_bounces_follow_restitution(self):
+        rng = __import__("random").Random(1)
+        hits = self.s.bounces(1.0, 0.5, rng, tumble=0.0)
+        dt = [b[0] - a[0] for a, b in zip(hits, hits[1:])]
+        self.assertAlmostEqual(dt[0], 2 * 0.5 * math.sqrt(2 * 9.81) / 9.81, places=3)
+        for a, b in zip(dt, dt[1:]):
+            self.assertAlmostEqual(b / a, 0.5, places=3)
+
+    def test_deterministic_and_loop_exact(self):
+        d = self.s.RECIPES["hum"][3]
+        p = self.s.coerce(d, {"duration": "2"})
+        a = self.s.render("hum", p, seed=7)[0]
+        b = self.s.render("hum", p, seed=7)[0]
+        self.assertEqual(a, b)
+        L, _, info = self.s.render("wind", self.s.coerce(self.s.RECIPES["wind"][3], {"duration": "3"}), loop=True)
+        self.assertEqual(len(L), 3 * 48000)
+        with self.assertRaises(ValueError):
+            self.s.render("click", self.s.coerce(self.s.RECIPES["click"][3], {}), loop=True)
+
+    def test_cli_variations_and_cue_ready_json(self):
+        out_wav = os.path.join(self.tmp, "r.wav")
+        code, res, _ = cli("synth", "ratchet", "-o", out_wav, "-p", "duration=0.4", "--variations", "3")
+        self.assertEqual(code, 0)
+        self.assertEqual(len(res["files"]), 3)
+        self.assertTrue(all(os.path.exists(f["path"]) for f in res["files"]))
+        g = res["files"][1]["generate"]
+        self.assertEqual(g["tool"], "procedural")
+        self.assertIn("--seed 2", g["prompt"])
+        code, _, errtxt = cli("synth", "ratchet", "-o", out_wav, "-p", "nope=1")
+        self.assertEqual(code, 2)
+        self.assertIn("unknown parameter", errtxt)

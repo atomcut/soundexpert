@@ -29,6 +29,12 @@ as designed (`DSGNImpt`, `DSGNBoom`). Transitions are `WHSH`/`SWSH`/`DSGNWhsh`.
 | design | `DSGNDron` · `DSGNErie` · `DSGNMorph` · `DSGNGran` · `MAGShim` · `MAGSpel` · `SCIEnrg` · `ELECZap` |
 | cartoon | `TOONBoing` · `TOONPop` · `TOONSqk` · `TOONStrch` · `TOONTwang` · `TOONZip` · `TOONSplt` |
 | text on screen | `UIData` (typewriter-like data) · `COMType` (typewriter) · `CMPTKey` (keyboard) · `MAGShim` (sparkle reveal) |
+| mechanism | `MECHLtch` · `MECHLock` · `MECHClik` · `MECHRtch` · `MECHSwtch` · `MECHLvr` · `METLHndl` · `PLASHndl` |
+| gun handling | `GUNMech` (actions) · `GUNHndl` · `BLLTShel` (casings) · words: rack, charge, mag insert, mag drop, bolt, pump, cock |
+| industrial | `MACHInd` · `MACHMech` · `MECHGear` · `MECHHydr` · `MOTRElec` · `TOOLPneu` · `AIRHiss` · `ELECBuzz` · `AMBInd` |
+| tools | `TOOLHand` · `TOOLPowr` · `TOOLPneu` · `MECHRtch` · `METLFric` · `WOODFric` |
+| wind | `WIND` · `WINDGust` · `WINDInt` (from inside) · `WINDTonl` (whistle/howl) · `WINDVege` (foliage) · `WINDTurb` |
+| desktop / input | `UIClick` · `CMPTKey` · `CMPTMisc` (mouse) · `UIMvmt` (drag, window) · `MECHClik` |
 | logo / reveal | `DSGNStngr` · `DSGNImpt` + `DSGNRise` · `MUSCChim`/`MUSCBell` |
 
 ## All CatIDs (UCS v8.2.1, ARCHIVED omitted)

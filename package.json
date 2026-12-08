@@ -1,6 +1,6 @@
 {
   "name": "@atomcut/soundexpert",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Sound design Agent Skill: sound effects, foley, ambience, music and LUFS mixing for video, animation and games. Works with Claude Code, Codex, Cursor, Copilot and more.",
   "keywords": [
     "agent-skills",

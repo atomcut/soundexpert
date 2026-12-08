@@ -89,14 +89,35 @@ The skill is a tree, so an agent reads only what the current step needs:
 
 ## Sound design styles: trailers, motion graphics, games, UI, cartoons, shorts
 
-There are 22 styles, each with its own density, realism, sync rules, palette,
+There are 25 styles, each with its own density, realism, sync rules, palette,
 signature moves and mistakes to avoid:
-motion graphics, corporate explainer, lo-fi minimal, UI and product, cinematic
-trailer, cinematic drama, horror and tension, sci-fi, fantasy, cartoon classic,
-cartoon modern, anime, kids, comedy and memes, social shorts, sports hype,
-product commercial, music video, documentary and nature, ASMR and hyperreal,
-arcade games and adaptive game audio. See the
+motion graphics, corporate explainer, lo-fi minimal, UI and product, screen
+recordings, cinematic trailer, cinematic drama, horror and tension, industrial
+grit, sci-fi, fantasy, cartoon classic, cartoon modern, anime, kids, comedy and
+memes, social shorts, sports hype, product commercial, music video, documentary
+and nature, ASMR and hyperreal, satisfying mechanical, arcade games and
+adaptive game audio. See the
 [style registry](skills/soundexpert/references/styles/README.md).
+
+## Sound families: the physics of satisfying, mechanical, airy and interface sounds
+
+Styles set the dials of a piece; **families** explain how one kind of sound
+works, with the numbers to design it: what excites it, what rings, at what
+rates and decays. A gear with 40 teeth at 1500 rpm whines at 1000 Hz; a
+casing dropped from 1 m bounces at 0.45, 0.23, 0.11 s; a sword at 30 m/s
+whistles near 1.2 kHz.
+
+| Family | For |
+|--------|-----|
+| [mechanisms](skills/soundexpert/references/families/mechanisms.md) | latches, locks, switches, detents: the actuate, travel, engage, seat, settle sentence and why it satisfies |
+| [firearms handling](skills/soundexpert/references/families/firearms-handling.md) | reloads, slide and bolt racks, pumps, magazines, casings |
+| [industrial](skills/soundexpert/references/families/industrial.md) | factories, presses, conveyors, motors, pneumatics, hum; clean or gritty and broken |
+| [tools and satisfying](skills/soundexpert/references/families/tools-satisfying.md) | hand and power tools, oddly satisfying macro, restoration |
+| [impacts](skills/soundexpert/references/families/impacts.md) | material, size and weight from pitch, decay and bounce |
+| [whoosh](skills/soundexpert/references/families/whoosh.md) | swings, pass-bys, Doppler, Aeolian tones, transitions |
+| [wind](skills/soundexpert/references/families/wind.md) | gusts, whistles, foliage, interiors, seamless beds |
+| [UI interaction](skills/soundexpert/references/families/ui-interaction.md) | mouse clicks, buttons, toggles, sliders, keyboards, scroll |
+| [desktop gestures](skills/soundexpert/references/families/desktop-gestures.md) | drag and drop, resize, windows, snap, auto-zoom, screen recordings |
 
 ## Mixing to loudness targets (LUFS and true peak)
 
@@ -129,6 +150,8 @@ python3 se.py onsets boom.wav        # where the transient sits, for the sync po
 python3 se.py loudness mix.wav       # integrated LUFS, LRA, true peak
 python3 se.py validate cues.json     # schema and invariants
 python3 se.py mix cues.json -o mix.wav --mux final.mp4   # render, mux, verify
+python3 se.py synth rack -o rack.wav  # physically-modelled sound, exact sync point
+python3 se.py synth --list            # 22 recipes: mechanisms, machines, air, UI
 ```
 
 ## Where sounds come from, and licences

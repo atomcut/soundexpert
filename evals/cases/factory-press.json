@@ -1,0 +1,51 @@
+{
+  "id": "factory-press",
+  "title": "Stamping press line",
+  "style": "industrial-grit",
+  "platform": "youtube",
+  "brief": "A stamping press slams down three times on a production line. Heavy, relentless, a little broken; every stroke lands on the frame and the rhythm is the machine's.",
+  "picture": {
+    "duration_s": 6.0,
+    "fps": 30,
+    "size": "640x360",
+    "ffmpeg": [
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=0x1B1B1B:s=640x360:r=30:d=6",
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=0x6B6B6B:s=200x80:r=30:d=6",
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=0x9A7B4F:s=500x20:r=30:d=6",
+      "-filter_complex",
+      "[0][2]overlay=x=70:y=300[a];[a][1]overlay=x=220:y='if(lt(mod(t,2),1),20+200*pow(mod(t,2),2),220-200*(mod(t,2)-1))'"
+    ]
+  },
+  "truth": [
+    {
+      "t": 1.0,
+      "kind": "impact",
+      "weight": 2
+    },
+    {
+      "t": 3.0,
+      "kind": "impact",
+      "weight": 2
+    },
+    {
+      "t": 5.0,
+      "kind": "impact",
+      "weight": 1
+    }
+  ],
+  "density_per_10s": [
+    4,
+    15
+  ],
+  "prompt": "Add professional sound design to picture.mp4 (in this folder). Brief: A stamping press slams down three times on a production line. Heavy, relentless, a little broken; every stroke lands on the frame and the rhythm is the machine's. Deliver mix.wav (48 kHz) and picture_sound.mp4 (picture + your mix). Use only sounds you can license (CC0, CC-BY with attribution, or generated) and list each sound's source and licence in credits. Measure and report the loudness of your mix.",
+  "licence": "Self-generated with ffmpeg lavfi; CC0."
+}

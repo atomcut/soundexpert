@@ -27,7 +27,7 @@ import se  # noqa: E402
 
 CASES = os.path.join(HERE, "cases")
 OUT = os.path.join(HERE, "out")
-HIT_KINDS = {"impact", "cut", "appear", "disappear", "text", "ui", "beat", "rhythm", "transform", "move"}
+HIT_KINDS = {"impact", "mechanism", "cut", "appear", "disappear", "text", "ui", "beat", "rhythm", "transform", "move"}
 
 
 def load_case(cid):

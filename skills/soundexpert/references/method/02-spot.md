@@ -26,6 +26,7 @@ Output: `moments[]` in the cue sheet, each with a frame-accurate `t`, a
 | `appear`    | element enters (pop, fade, scale-in, slide-in) | 2–3        |
 | `disappear` | element leaves                             | 3              |
 | `impact`    | contact: hit, land, slam, collide           | 1–2            |
+| `mechanism` | one action of several contacts: reload, latch, ratchet run, machine cycle; `t` = the hero contact (seat, slam) | 1–2 |
 | `move`      | travel, swipe, fly-by, camera whip          | 2–3            |
 | `transform` | morph, unfold, assemble, colour/state change | 2             |
 | `text`      | title, word, counter, type-on              | 2–3            |
@@ -36,7 +37,11 @@ Output: `moments[]` in the cue sheet, each with a frame-accurate `t`, a
 | `speech`    | a line that must stay clear                 | — (a protection zone) |
 | `silence`   | an intentional drop                         | 1–2            |
 
-Durations: give `end` to `move`, `transform`, `place`, `silence`, `speech`,
+Mechanisms: frame-step the action and write every contact's time in `what`
+("mag seat 1.20 s, slam 1.84 s"); the family file gives the sentence
+(`references/families/`).
+
+Durations: give `end` to `move`, `transform`, `place`, `mechanism`, `silence`, `speech`,
 and to holds (a shot that lingers ≥ 1 s on one element).
 
 ## 3. Measure frame-accurately

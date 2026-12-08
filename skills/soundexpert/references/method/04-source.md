@@ -11,6 +11,7 @@ Output: each cue gets `file`, `query`, `license`, `sync_point_s` (rough; Build r
 |---|---|
 | Does the user's own library / project folder already have it? | **Reuse** (`organising.md`). Fastest, licence already known. |
 | Is it a simple tonal/noise shape (UI blip, beep, sine riser, sub drop, room-tone bed, glitch)? | **Synthesise** locally (`generators/procedural.md`). Zero licence risk, exact length, perfect sync point. |
+| Is it a mechanism, machine, tool, handled gun, bounce, whoosh, wind or UI control/gesture on stylised picture, or a layer under a recording? | **Model** it: `scripts/se.py synth <recipe>` (`families/README.md`). Physics-true rates and decays, every contact time in `marks`, round-robin with `--variations`. |
 | Is it a real-world physical sound the audience knows (door, glass, footstep on gravel, rain, car pass-by, crowd)? | **Find** in a library. Recorded reality beats generation for believability. |
 | Must it follow on-screen motion frame-by-frame over seconds (a whole action sequence, a body moving through foley)? | **Video-to-audio** (`generators/README.md`, video-to-audio rows), then replace the hero hits with found/designed ones. |
 | Is it stylised, impossible, or hyper-specific ("crystalline magic shimmer that turns into a low growl", "cartoon spring wobble, rubbery")? | **Generate** text-to-audio (`generators/README.md`). |

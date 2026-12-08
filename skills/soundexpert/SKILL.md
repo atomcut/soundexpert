@@ -1,9 +1,9 @@
 ---
 name: soundexpert
-description: Professional sound design for any video, animation, motion graphic, game, trailer, short or app. Use when adding sound effects, foley, whooshes, impacts, ambience, UI sounds or music to picture; when finding or generating SFX (Freesound, ElevenLabs, Stable Audio and others); when syncing sounds to on-screen moments; or when leveling, ducking and mastering a mix to LUFS loudness targets. Works with any editor, DAW, game engine or plain ffmpeg.
+description: Professional sound design for any video, animation, motion graphic, game, trailer, short, screen recording or app. Use when adding sound effects, foley, whooshes, wind, impacts, ambience, UI sounds (clicks, buttons, drag and drop, resize) or music to picture; when designing mechanisms, tools, machines, factories, gun reloads and other satisfying mechanical sounds; when finding, generating (Freesound, ElevenLabs, Stable Audio and others) or physically synthesising SFX; when syncing sounds to on-screen moments; or when leveling, ducking and mastering a mix to LUFS loudness targets. Works with any editor, DAW, game engine or plain ffmpeg.
 license: MIT
 metadata:
-  version: 0.1.0
+  version: 0.2.0
   homepage: https://github.com/atomcut/soundexpert
 ---
 
@@ -28,10 +28,13 @@ in stores it.
    Run `scripts/se.py hits` on a video file to get candidates, then judge them.
    → `references/method/02-spot.md`
 3. **Treat** — for each hero moment, brainstorm at least three treatments, pick
-   one, write the intent in a sentence. Decide what stays silent.
-   → `references/method/03-treat.md`
-4. **Source** — find or generate each sound. Search with UCS vocabulary; write
-   generator prompts by the recipe for that tool. Record the licence.
+   one, write the intent in a sentence. Decide what stays silent. If the
+   sound belongs to a family (mechanism, machine, gun handling, tool,
+   impact, whoosh, wind, UI, desktop gesture), design from its physics.
+   → `references/method/03-treat.md`, `references/families/`
+4. **Source** — find, generate or model each sound. Search with UCS
+   vocabulary; write generator prompts by the recipe for that tool; model
+   mechanisms, machines, air and UI with `scripts/se.py synth`. Record the licence.
    → `references/method/04-source.md`, `references/sources/`
 5. **Build** — layer (transient · body · tail · sweetener), find each file's
    sync point (`scripts/se.py onsets`), place on the frame, vary repeats.
@@ -61,7 +64,10 @@ through ffmpeg. With no editor at all, `scripts/se.py mix` renders the cue sheet
   moves, first visible frame for appearances. Sound may lead picture by a frame
   or two; it must not lag. → `references/craft/sync.md`
 - One hero sound at a time. If two compete, one gets quieter, shorter, or cut.
-- Every repeat varies (pitch ±1–3 semitones, gain ±2 dB, alternate file).
+- Every repeat varies (pitch ±1–3 semitones, gain ±2 dB, alternate file) —
+  except machined rhythms, which stay regular (≤ 2 % timing spread).
+- Derive rates from the picture: rpm, teeth, strokes, bounce height, speed
+  give exact frequencies and times (`references/families/README.md`).
 - Measure loudness and true peak before you say done.
 - Never use a sound whose licence you cannot name.
 - Report what you made in two or three sentences, with the cue count and the
@@ -73,6 +79,8 @@ through ffmpeg. With no editor at all, `scripts/se.py mix` renders the cue sheet
 |----------------------------------------|------------------------------------|
 | Why sound works (perception, theory)   | `references/craft/`                |
 | A genre's conventions                  | `references/styles/<id>.md`        |
+| How one kind of sound works (physics)  | `references/families/<id>.md`      |
+| A physically-modelled sound, now       | `scripts/se.py synth --list`       |
 | Libraries, licences, search words      | `references/sources/`              |
 | Prompting a generator                  | `references/sources/generators/<tool>.md` |
 | Loudness targets, ducking, masking     | `references/mix/`                  |

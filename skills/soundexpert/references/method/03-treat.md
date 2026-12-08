@@ -53,6 +53,14 @@ Each style file has a **Moment → treatment** table. Use it for weight 2–3
 moments without brainstorming. Brainstorm only weight-1 moments and any
 moment the default visibly fails.
 
+## 2b. Families: the physics behind a treatment
+
+When the moment is a mechanism, machine, tool, gun handled, impact,
+whoosh, wind, UI control or desktop gesture, open its family file in
+`references/families/` before choosing: it gives the sentence of contacts,
+the frequencies and times to design to, and the hero to sync. Write the
+family id into `cue.family`.
+
 ## 3. Brainstorm method for hero moments (≥ 3 options)
 
 For each weight-1 moment, write three options, each from a *different*

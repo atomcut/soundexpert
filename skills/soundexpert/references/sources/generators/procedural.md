@@ -2,6 +2,13 @@
 
 # Procedural synthesis with ffmpeg (`tool: "procedural"`)
 
+> Physically-modelled recipes (latches, ratchets, slide racks, magazines,
+> casings, motors, presses, conveyors, hiss, hum, whoosh with Doppler, wind,
+> mouse clicks, keys, toggles, drag, resize, snap, scroll) live in
+> `scripts/se.py synth` — `se.py synth --list`; physics in
+> `references/families/README.md`. Use the ffmpeg one-liners below for
+> simple tonal shapes.
+
 - **Good at:** UI sounds, beeps, retro/8-bit, risers, sub drops, noise whooshes, glitches,
   placeholder beds, seamless loops, exact durations and perfectly known sync points.
 - **Bad at:** anything the audience knows from life (doors, glass, voices, footsteps).

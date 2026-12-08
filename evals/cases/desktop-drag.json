@@ -1,0 +1,60 @@
+{
+  "id": "desktop-drag",
+  "title": "Desktop drag, click and toggle",
+  "style": "screen-recording",
+  "platform": "youtube",
+  "brief": "A screen recording: a card is dragged across the window and dropped into a column, a Save button is clicked, then a setting toggle switches on. Clear and quietly tactile; the toggle is the payoff.",
+  "picture": {
+    "duration_s": 5.0,
+    "fps": 30,
+    "size": "640x360",
+    "ffmpeg": [
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=0xF2F3F5:s=640x360:r=30:d=5",
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=0xFFFFFF:s=140x70:r=30:d=5",
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=0x2563EB:s=100x36:r=30:d=5",
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=0x16A34A:s=30x30:r=30:d=5",
+      "-filter_complex",
+      "[0][1]overlay=x='if(lt(t,1.0),60,if(lt(t,1.8),60+320*(0.5-0.5*cos(PI*(t-1.0)/0.8)),380))':y=80[a];[a][2]overlay=x=60:y='if(between(t,3.0,3.1),262,260)'[b];[b][3]overlay=x='if(lt(t,4.0),480,if(lt(t,4.15),480+(t-4.0)*200,510))':y=262"
+    ]
+  },
+  "truth": [
+    {
+      "t": 1.0,
+      "kind": "ui",
+      "weight": 3
+    },
+    {
+      "t": 1.8,
+      "kind": "ui",
+      "weight": 2
+    },
+    {
+      "t": 3.0,
+      "kind": "ui",
+      "weight": 2
+    },
+    {
+      "t": 4.15,
+      "kind": "ui",
+      "weight": 1
+    }
+  ],
+  "density_per_10s": [
+    6,
+    16
+  ],
+  "prompt": "Add professional sound design to picture.mp4 (in this folder). Brief: A screen recording: a card is dragged across the window and dropped into a column, a Save button is clicked, then a setting toggle switches on. Clear and quietly tactile; the toggle is the payoff. Deliver mix.wav (48 kHz) and picture_sound.mp4 (picture + your mix). Use only sounds you can license (CC0, CC-BY with attribution, or generated) and list each sound's source and licence in credits. Measure and report the loudness of your mix.",
+  "licence": "Self-generated with ffmpeg lavfi; CC0."
+}
