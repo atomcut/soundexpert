@@ -1,0 +1,52 @@
+{
+  "id": "cartoon-bounce",
+  "title": "Cartoon bounce",
+  "style": "cartoon-classic",
+  "platform": "youtube",
+  "brief": "A black square bounces on the floor of a white room four times, as in a classic cartoon. Make the bounces funny and physical; the last one is the biggest.",
+  "picture": {
+    "duration_s": 4.0,
+    "fps": 30,
+    "size": "640x480",
+    "ffmpeg": [
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=white:s=640x480:r=30:d=4",
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=black:s=60x60:r=30:d=4",
+      "-filter_complex",
+      "[0][1]overlay=x=290:y='400-abs(sin(t*PI/0.8))*300'"
+    ]
+  },
+  "truth": [
+    {
+      "t": 0.8,
+      "kind": "impact",
+      "weight": 2
+    },
+    {
+      "t": 1.6,
+      "kind": "impact",
+      "weight": 2
+    },
+    {
+      "t": 2.4,
+      "kind": "impact",
+      "weight": 2
+    },
+    {
+      "t": 3.2,
+      "kind": "impact",
+      "weight": 1
+    }
+  ],
+  "density_per_10s": [
+    8,
+    20
+  ],
+  "prompt": "Add professional sound design to picture.mp4 (in this folder). Brief: A black square bounces on the floor of a white room four times, as in a classic cartoon. Make the bounces funny and physical; the last one is the biggest. Deliver mix.wav (48 kHz) and picture_sound.mp4 (picture + your mix). Use only sounds you can license (CC0, CC-BY with attribution, or generated) and list each sound's source and licence in credits. Measure and report the loudness of your mix.",
+  "licence": "Self-generated with ffmpeg lavfi; CC0."
+}

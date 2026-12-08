@@ -1,0 +1,42 @@
+{
+  "id": "nature-calm",
+  "title": "Calm nature hold",
+  "style": "documentary-nature",
+  "platform": "broadcast-ebu",
+  "brief": "A slow, calm wide shot of a misty landscape at dawn; after a few seconds a single bird crosses the frame. Restraint: the place matters more than events.",
+  "picture": {
+    "duration_s": 8.0,
+    "fps": 25,
+    "size": "640x360",
+    "ffmpeg": [
+      "-f",
+      "lavfi",
+      "-i",
+      "gradients=s=640x360:r=25:d=8:speed=0.002:c0=0x405060:c1=0xA0B0B8:seed=7",
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=0x101010:s=16x8:r=25:d=8",
+      "-filter_complex",
+      "[0][1]overlay=x='-20+(t-5)*260':y='120-(t-5)*20':enable='between(t,5,7.5)'"
+    ]
+  },
+  "truth": [
+    {
+      "t": 0.0,
+      "kind": "place",
+      "weight": 2
+    },
+    {
+      "t": 5.0,
+      "kind": "appear",
+      "weight": 2
+    }
+  ],
+  "density_per_10s": [
+    1,
+    5
+  ],
+  "prompt": "Add professional sound design to picture.mp4 (in this folder). Brief: A slow, calm wide shot of a misty landscape at dawn; after a few seconds a single bird crosses the frame. Restraint: the place matters more than events. Deliver mix.wav (48 kHz) and picture_sound.mp4 (picture + your mix). Use only sounds you can license (CC0, CC-BY with attribution, or generated) and list each sound's source and licence in credits. Measure and report the loudness of your mix.",
+  "licence": "Self-generated with ffmpeg lavfi; CC0."
+}

@@ -1,0 +1,57 @@
+{
+  "id": "game-hit-combo",
+  "title": "Game hit combo",
+  "style": "game-arcade",
+  "platform": "game-mobile",
+  "brief": "Arcade game capture: a block dashes into the right wall, rebounds into the left wall, then dashes right again for the final knockout hit. Crunchy, satisfying, readable on a phone.",
+  "picture": {
+    "duration_s": 3.5,
+    "fps": 30,
+    "size": "640x360",
+    "ffmpeg": [
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=0x1A1030:s=640x360:r=30:d=3.5",
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=0xFF4060:s=50x50:r=30:d=3.5",
+      "-filter_complex",
+      "[0]drawbox=x=0:y=0:w=20:h=360:color=0x8080A0:t=fill,drawbox=x=620:y=0:w=20:h=360:color=0x8080A0:t=fill[bg];[bg][1]overlay=y=155:x='if(lt(t,0.5),295,if(lt(t,1.0),295+(t-0.5)*550,if(lt(t,2.0),570-(t-1.0)*550,if(lt(t,2.5),20,if(lt(t,3.0),20+(t-2.5)*1100,570)))))'"
+    ]
+  },
+  "truth": [
+    {
+      "t": 0.5,
+      "kind": "move",
+      "weight": 3
+    },
+    {
+      "t": 1.0,
+      "kind": "impact",
+      "weight": 2
+    },
+    {
+      "t": 2.0,
+      "kind": "impact",
+      "weight": 2
+    },
+    {
+      "t": 2.5,
+      "kind": "move",
+      "weight": 3
+    },
+    {
+      "t": 3.0,
+      "kind": "impact",
+      "weight": 1
+    }
+  ],
+  "density_per_10s": [
+    10,
+    25
+  ],
+  "prompt": "Add professional sound design to picture.mp4 (in this folder). Brief: Arcade game capture: a block dashes into the right wall, rebounds into the left wall, then dashes right again for the final knockout hit. Crunchy, satisfying, readable on a phone. Deliver mix.wav (48 kHz) and picture_sound.mp4 (picture + your mix). Use only sounds you can license (CC0, CC-BY with attribution, or generated) and list each sound's source and licence in credits. Measure and report the loudness of your mix.",
+  "licence": "Self-generated with ffmpeg lavfi; CC0."
+}

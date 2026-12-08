@@ -1,0 +1,51 @@
+{
+  "id": "logo-sting",
+  "title": "Logo sting",
+  "style": "corporate-explainer",
+  "platform": "web",
+  "brief": "A 4-second logo sting: the logo mark appears, a bright flash reveals the full logo, it holds, then fades to black. Modern and trustworthy, not bombastic.",
+  "picture": {
+    "duration_s": 4.0,
+    "fps": 30,
+    "size": "640x360",
+    "ffmpeg": [
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=black:s=640x360:r=30:d=4",
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=0x3080FF:s=80x80:r=30:d=4",
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=white:s=240x60:r=30:d=4",
+      "-filter_complex",
+      "[0][1]overlay=x=280:y=110:enable='gte(t,0.5)'[a];[a][2]overlay=x=200:y=220:enable='gte(t,1.5)'[b];[b]drawbox=enable='between(t,1.5,1.53)':x=0:y=0:w=640:h=360:color=white:t=fill,fade=t=out:st=3.0:d=0.5"
+    ]
+  },
+  "truth": [
+    {
+      "t": 0.5,
+      "kind": "appear",
+      "weight": 2
+    },
+    {
+      "t": 1.5,
+      "kind": "beat",
+      "weight": 1
+    },
+    {
+      "t": 3.0,
+      "kind": "disappear",
+      "weight": 3
+    }
+  ],
+  "density_per_10s": [
+    5,
+    12
+  ],
+  "prompt": "Add professional sound design to picture.mp4 (in this folder). Brief: A 4-second logo sting: the logo mark appears, a bright flash reveals the full logo, it holds, then fades to black. Modern and trustworthy, not bombastic. Deliver mix.wav (48 kHz) and picture_sound.mp4 (picture + your mix). Use only sounds you can license (CC0, CC-BY with attribution, or generated) and list each sound's source and licence in credits. Measure and report the loudness of your mix.",
+  "licence": "Self-generated with ffmpeg lavfi; CC0."
+}

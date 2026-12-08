@@ -1,0 +1,45 @@
+{
+  "name": "@atomcut/soundexpert",
+  "version": "0.1.0",
+  "description": "Sound design Agent Skill: sound effects, foley, ambience, music and LUFS mixing for video, animation and games. Works with Claude Code, Codex, Cursor, Copilot and more.",
+  "keywords": [
+    "agent-skills",
+    "agent-skill",
+    "claude-skills",
+    "claude-code",
+    "sound-design",
+    "sound-effects",
+    "sfx",
+    "foley",
+    "lufs",
+    "audio-mixing",
+    "video-editing",
+    "game-audio",
+    "ffmpeg"
+  ],
+  "homepage": "https://github.com/atomcut/soundexpert#readme",
+  "bugs": "https://github.com/atomcut/soundexpert/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/atomcut/soundexpert.git"
+  },
+  "license": "MIT",
+  "author": "AtomCut",
+  "type": "module",
+  "bin": {
+    "soundexpert": "bin/soundexpert.mjs"
+  },
+  "files": [
+    "skills/",
+    "bin/",
+    "!**/__pycache__",
+    "!**/*.pyc",
+    "!**/.DS_Store"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

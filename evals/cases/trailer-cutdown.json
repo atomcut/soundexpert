@@ -1,0 +1,58 @@
+{
+  "id": "trailer-cutdown",
+  "title": "Trailer cut-down",
+  "style": "cinematic-trailer",
+  "platform": "youtube",
+  "brief": "A trailer button: accelerating hard cuts between shots, a beat of black silence, then the title card slams in. Build tension; the title is the only hero.",
+  "picture": {
+    "duration_s": 4.5,
+    "fps": 24,
+    "size": "640x272",
+    "ffmpeg": [
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=0x302018:s=640x272:r=24:d=4.5",
+      "-vf",
+      "drawbox=enable='between(t,0.625,1.125)':x=0:y=0:w=640:h=272:color=0x183040:t=fill,drawbox=enable='between(t,1.125,1.5)':x=0:y=0:w=640:h=272:color=0x604020:t=fill,drawbox=enable='between(t,1.5,1.75)':x=0:y=0:w=640:h=272:color=0x204820:t=fill,drawbox=enable='between(t,1.75,2.0)':x=0:y=0:w=640:h=272:color=0x502030:t=fill,drawbox=enable='between(t,2.0,3.0)':x=0:y=0:w=640:h=272:color=black:t=fill,drawbox=enable='gte(t,3.0)':x=0:y=0:w=640:h=272:color=0xD0C8B0:t=fill,drawbox=enable='gte(t,3.0)':x=160:y=110:w=320:h=52:color=black:t=fill"
+    ]
+  },
+  "truth": [
+    {
+      "t": 0.625,
+      "kind": "cut",
+      "weight": 2
+    },
+    {
+      "t": 1.125,
+      "kind": "cut",
+      "weight": 2
+    },
+    {
+      "t": 1.5,
+      "kind": "cut",
+      "weight": 2
+    },
+    {
+      "t": 1.75,
+      "kind": "cut",
+      "weight": 2
+    },
+    {
+      "t": 2.0,
+      "kind": "silence",
+      "weight": 2
+    },
+    {
+      "t": 3.0,
+      "kind": "beat",
+      "weight": 1
+    }
+  ],
+  "density_per_10s": [
+    10,
+    25
+  ],
+  "prompt": "Add professional sound design to picture.mp4 (in this folder). Brief: A trailer button: accelerating hard cuts between shots, a beat of black silence, then the title card slams in. Build tension; the title is the only hero. Deliver mix.wav (48 kHz) and picture_sound.mp4 (picture + your mix). Use only sounds you can license (CC0, CC-BY with attribution, or generated) and list each sound's source and licence in credits. Measure and report the loudness of your mix.",
+  "licence": "Self-generated with ffmpeg lavfi; CC0."
+}

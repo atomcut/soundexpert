@@ -1,0 +1,13 @@
+{
+  "name": "soundexpert",
+  "version": "0.1.0",
+  "description": "Professional sound design for any video, animation, motion graphic or game: spot, source, sync, mix to LUFS and review.",
+  "author": {
+    "name": "AtomCut",
+    "url": "https://github.com/atomcut"
+  },
+  "homepage": "https://github.com/atomcut/soundexpert",
+  "repository": "https://github.com/atomcut/soundexpert",
+  "license": "MIT",
+  "keywords": ["sound-design", "sound-effects", "sfx", "foley", "lufs", "audio-mixing", "video"]
+}

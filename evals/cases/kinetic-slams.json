@@ -1,0 +1,62 @@
+{
+  "id": "kinetic-slams",
+  "title": "Kinetic slams on the beat",
+  "style": "social-shorts",
+  "platform": "tiktok",
+  "brief": "Vertical short: white bars slam onto the screen on every beat at 120 BPM, like kinetic typography. Punchy and loud for a phone speaker, but not fatiguing.",
+  "picture": {
+    "duration_s": 4.0,
+    "fps": 30,
+    "size": "360x640",
+    "ffmpeg": [
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=0x111111:s=360x640:r=30:d=4",
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=white:s=300x50:r=30:d=4",
+      "-filter_complex",
+      "[0][1]overlay=x=30:y=80:enable='gte(t,0.5)'[a];[a][1]overlay=x=30:y=160:enable='gte(t,1.0)'[b];[b][1]overlay=x=30:y=240:enable='gte(t,1.5)'[c];[c][1]overlay=x=30:y=320:enable='gte(t,2.0)'[d];[d][1]overlay=x=30:y=400:enable='gte(t,2.5)'[e];[e][1]overlay=x=30:y=480:enable='gte(t,3.0)'"
+    ]
+  },
+  "truth": [
+    {
+      "t": 0.5,
+      "kind": "text",
+      "weight": 2
+    },
+    {
+      "t": 1.0,
+      "kind": "text",
+      "weight": 2
+    },
+    {
+      "t": 1.5,
+      "kind": "text",
+      "weight": 2
+    },
+    {
+      "t": 2.0,
+      "kind": "text",
+      "weight": 2
+    },
+    {
+      "t": 2.5,
+      "kind": "text",
+      "weight": 2
+    },
+    {
+      "t": 3.0,
+      "kind": "text",
+      "weight": 1
+    }
+  ],
+  "density_per_10s": [
+    12,
+    30
+  ],
+  "prompt": "Add professional sound design to picture.mp4 (in this folder). Brief: Vertical short: white bars slam onto the screen on every beat at 120 BPM, like kinetic typography. Punchy and loud for a phone speaker, but not fatiguing. Deliver mix.wav (48 kHz) and picture_sound.mp4 (picture + your mix). Use only sounds you can license (CC0, CC-BY with attribution, or generated) and list each sound's source and licence in credits. Measure and report the loudness of your mix.",
+  "licence": "Self-generated with ffmpeg lavfi; CC0."
+}

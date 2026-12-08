@@ -1,0 +1,56 @@
+{
+  "id": "ui-onboarding",
+  "title": "App onboarding cards",
+  "style": "ui-product",
+  "platform": "web",
+  "brief": "An app onboarding screen: three cards pop in one after another, then a toggle switches on. Friendly, light, never annoying; the toggle is the payoff.",
+  "picture": {
+    "duration_s": 4.0,
+    "fps": 30,
+    "size": "360x640",
+    "ffmpeg": [
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=0xF4F4F8:s=360x640:r=30:d=4",
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=0x5B6CFF:s=280x90:r=30:d=4",
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=0x22C55E:s=40x40:r=30:d=4",
+      "-filter_complex",
+      "[0][1]overlay=x=40:y=120:enable='gte(t,0.6)'[a];[a][1]overlay=x=40:y=240:enable='gte(t,1.4)'[b];[b][1]overlay=x=40:y=360:enable='gte(t,2.2)'[c];[c][2]overlay=x='if(lt(t,3.0),200,if(lt(t,3.2),200+(t-3.0)*300,260))':y=500"
+    ]
+  },
+  "truth": [
+    {
+      "t": 0.6,
+      "kind": "appear",
+      "weight": 2
+    },
+    {
+      "t": 1.4,
+      "kind": "appear",
+      "weight": 2
+    },
+    {
+      "t": 2.2,
+      "kind": "appear",
+      "weight": 2
+    },
+    {
+      "t": 3.2,
+      "kind": "ui",
+      "weight": 1
+    }
+  ],
+  "density_per_10s": [
+    6,
+    15
+  ],
+  "prompt": "Add professional sound design to picture.mp4 (in this folder). Brief: An app onboarding screen: three cards pop in one after another, then a toggle switches on. Friendly, light, never annoying; the toggle is the payoff. Deliver mix.wav (48 kHz) and picture_sound.mp4 (picture + your mix). Use only sounds you can license (CC0, CC-BY with attribution, or generated) and list each sound's source and licence in credits. Measure and report the loudness of your mix.",
+  "licence": "Self-generated with ffmpeg lavfi; CC0."
+}
