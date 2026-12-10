@@ -392,6 +392,113 @@ class Synth(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.s.render("click", self.s.coerce(self.s.RECIPES["click"][3], {}), loop=True)
 
+    # ---- families 0.3: liquids, fire, electricity, engines, footsteps, cloth, voices
+
+    def r(self, name, **kw):
+        p = self.s.coerce(self.s.RECIPES[name][3], {k: str(v) for k, v in kw.items()})
+        return self.s.render(name, p, seed=1)
+
+    @staticmethod
+    def dft(x, f):
+        w = 2 * math.pi * f / 48000
+        return math.hypot(sum(v * math.cos(w * i) for i, v in enumerate(x)),
+                          sum(v * math.sin(w * i) for i, v in enumerate(x)))
+
+    @staticmethod
+    def period(x, lo, hi):
+        """Lag (s) of the autocorrelation maximum between lo and hi seconds."""
+        best = max(range(int(lo * 48000), int(hi * 48000)),
+                   key=lambda lag: sum(x[i] * x[i + lag] for i in range(len(x) - lag)))
+        return best / 48000
+
+    @staticmethod
+    def brightness(x):
+        """RMS of the first difference over RMS: rises with spectral centroid."""
+        d = [b - a for a, b in zip(x, x[1:])]
+        return math.sqrt(sum(v * v for v in d) / sum(v * v for v in x))
+
+    def test_bubble_rings_at_minnaert_and_decays_at_van_den_doel_rate(self):
+        """families/liquids.md: f = 3.26 / r; d = 0.13 f + 0.0072 f^1.5."""
+        L, _, _ = self.r("drip", radius_mm=5, rise=0, splash=0)
+        seg = L[int(0.009 * 48000):int(0.04 * 48000)]
+        fs = [400 + 2 * k for k in range(250)]
+        mags = [self.dft(seg, f) for f in fs]
+        f0 = 3.26 / 0.005
+        self.assertAlmostEqual(fs[mags.index(max(mags))], f0, delta=0.02 * f0)
+        rms = lambda a, b: math.sqrt(sum(v * v for v in L[int(a * 48000):int(b * 48000)]) / ((b - a) * 48000))
+        ratio = rms(0.021, 0.025) / rms(0.011, 0.015)
+        self.assertAlmostEqual(ratio, math.exp(-self.s.bubble_damping(f0) * 0.010), delta=0.03)
+
+    def test_pour_pitch_rises_with_fill(self):
+        """Air column f = c / (4 L (1 - fill)): low and glugging early, high late."""
+        L, _, info = self.r("pour", bubbles=0)
+        self.assertEqual(info["marks"]["column_hz"], [round(343 / (4 * 0.25 * 0.9), 1), round(343 / (4 * 0.25 * 0.15), 1)])
+        col = lambda t: self.s.column_hz(0.25, 0.1 + 0.75 * t / 3.0)
+        band = lambda x, f: sum(self.dft(x, f * (1 + d)) for d in (-0.04, -0.02, 0, 0.02, 0.04))
+        early, late = L[int(0.25 * 48000):int(0.55 * 48000)], L[int(2.35 * 48000):int(2.65 * 48000)]
+        fe, fl = col(0.4), col(2.5)
+        self.assertGreater(band(early, fe), 3 * band(early, fl))
+        self.assertGreater(band(late, fl), 3 * band(late, fe))
+
+    def test_fire_puffs_at_cetegen_ahmed_rate(self):
+        """Flame puffing f = 1.5 / sqrt(D): a 0.25 m fire flickers at 3 Hz."""
+        L, _, info = self.r("fire", size=0.25, crackle=0, hiss=0, duration=6)
+        self.assertAlmostEqual(info["marks"]["flicker_hz"], 3.0, places=3)
+        env = [math.sqrt(sum(v * v for v in L[i:i + 480]) / 480) for i in range(0, len(L) - 480, 480)]
+        mu = sum(env) / len(env)
+        env = [e - mu for e in env]
+        fs = [1 + 0.05 * k for k in range(140)]
+        mags = [abs(sum(e * complex(math.cos(2 * math.pi * f * j / 100), math.sin(2 * math.pi * f * j / 100))
+                        for j, e in enumerate(env))) for f in fs]
+        self.assertAlmostEqual(fs[mags.index(max(mags))], 3.0, delta=0.4)
+        _, _, info = self.r("fire", duration=6)
+        n = len(info["marks"]["pops"])  # thinned Poisson, mean ~ 8/s
+        self.assertTrue(25 <= n <= 75, n)
+
+    def test_arc_buzz_repeats_at_twice_mains(self):
+        L, _, _ = self.r("arc", mains=60, noise=0, duration=0.5)
+        self.assertAlmostEqual(self.period(L[4800:9600], 0.004, 0.012), 1 / 120, delta=0.0002)
+        L, _, info = self.r("arc", mode="spark")
+        self.assertGreater(self.peak_near(L, info["sync_point_s"]), 0.85)
+
+    def test_engine_fires_at_cylinders_times_rpm_over_120(self):
+        L, _, info = self.r("engine", cylinders=4, rpm=3000, uneven=0, mech=0, intake=0)
+        self.assertEqual(info["marks"]["firing_hz"][0], 100.0)
+        self.assertAlmostEqual(self.period(L[24000:28800], 0.004, 0.015), 0.010, delta=0.0003)
+        _, _, info2 = self.r("engine", cylinders=1, rpm=6000, strokes=2)
+        self.assertEqual(info2["marks"]["firing_hz"][0], 100.0)
+        # imbalance between cylinders adds half-order lines (25, 75 Hz) that an even engine lacks
+        L2, _, _ = self.r("engine", cylinders=4, rpm=3000, uneven=0.5, mech=0, intake=0)
+        self.assertGreater(self.dft(L2[24000:72000], 75), 10 * self.dft(L[24000:72000], 75))
+
+    def test_steps_heel_leads_and_hard_shoes_are_brighter(self):
+        L, _, info = self.r("steps")
+        heels, toes = info["marks"]["heels"], info["marks"]["toes"]
+        for a, b in zip(heels, heels[1:]):
+            self.assertAlmostEqual(b - a, 60 / 110, delta=0.03 * 60 / 110)
+        for h, t in zip(heels, toes):
+            self.assertGreater(self.peak_near(L, h), 1.5 * self.peak_near(L, t))
+        soft, _, _ = self.r("steps", shoe="soft")
+        self.assertGreater(self.brightness(L), 1.4 * self.brightness(soft))
+
+    def test_cloth_band_follows_fabric(self):
+        nylon, _, _ = self.r("cloth", fabric="nylon")
+        wool, _, _ = self.r("cloth", fabric="wool")
+        self.assertGreater(self.brightness(nylon), 1.5 * self.brightness(wool))
+
+    def test_voice_pitch_and_formants_follow_tract_length(self):
+        """F_n = (2n - 1) c / 4L; F1 must stand above the F1-F2 valley for any tract length."""
+        L, _, info = self.r("voice", f0=98, breath=0)
+        self.assertEqual(info["marks"]["formants_hz"][:3], [490.0, 1470.0, 2450.0])
+        x = L[int(0.2 * 48000):int(0.7 * 48000)]
+        self.assertAlmostEqual(self.period(x[:9600], 0.0025, 0.015), 1 / 98, delta=0.0003)
+        f1, valley, f2 = (self.dft(x, f) for f in (490, 980, 1470))
+        self.assertGreater(20 * math.log10(f1 / valley), 10)
+        self.assertGreater(f2, valley)
+        L, _, _ = self.r("voice", f0=49, tract_cm=35, breath=0)  # twice the tract: every formant an octave down
+        x = L[int(0.2 * 48000):int(0.7 * 48000)]
+        self.assertGreater(20 * math.log10(self.dft(x, 245) / self.dft(x, 490)), 10)
+
     def test_cli_variations_and_cue_ready_json(self):
         out_wav = os.path.join(self.tmp, "r.wav")
         code, res, _ = cli("synth", "ratchet", "-o", out_wav, "-p", "duration=0.4", "--variations", "3")

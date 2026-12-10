@@ -99,13 +99,15 @@ and nature, ASMR and hyperreal, satisfying mechanical, arcade games and
 adaptive game audio. See the
 [style registry](skills/soundexpert/references/styles/README.md).
 
-## Sound families: the physics of satisfying, mechanical, airy and interface sounds
+## Sound families: the physics of mechanical, airy, liquid, fiery, vehicle, footstep and creature sounds
 
 Styles set the dials of a piece; **families** explain how one kind of sound
 works, with the numbers to design it: what excites it, what rings, at what
 rates and decays. A gear with 40 teeth at 1500 rpm whines at 1000 Hz; a
 casing dropped from 1 m bounces at 0.45, 0.23, 0.11 s; a sword at 30 m/s
-whistles near 1.2 kHz.
+whistles near 1.2 kHz; a 3 mm bubble plinks at 1.1 kHz; a V8 at 6000 rpm
+fires 400 times a second; a monster with a 70 cm vocal tract has formants
+245 Hz apart.
 
 | Family | For |
 |--------|-----|
@@ -118,6 +120,12 @@ whistles near 1.2 kHz.
 | [wind](skills/soundexpert/references/families/wind.md) | gusts, whistles, foliage, interiors, seamless beds |
 | [UI interaction](skills/soundexpert/references/families/ui-interaction.md) | mouse clicks, buttons, toggles, sliders, keyboards, scroll |
 | [desktop gestures](skills/soundexpert/references/families/desktop-gestures.md) | drag and drop, resize, windows, snap, auto-zoom, screen recordings |
+| [liquids](skills/soundexpert/references/families/liquids.md) | drips, pours, bubbles, fizz, boiling, splashes, sloshing, underwater |
+| [fire](skills/soundexpert/references/families/fire.md) | candles to wildfires, ignition, crackle, torches, fireballs, sizzle |
+| [electricity](skills/soundexpert/references/families/electricity.md) | hum, arcs, sparks, welding, Tesla coils, thunder, sci-fi energy |
+| [vehicles](skills/soundexpert/references/families/vehicles.md) | engines from rpm, gears, exhaust, tyres, pass-bys, EVs, rotors, trains |
+| [footsteps and cloth](skills/soundexpert/references/families/footsteps-cloth.md) | cadence, heel and forefoot, shoe and surface, cloth by fabric |
+| [creatures and vocals](skills/soundexpert/references/families/creatures-vocals.md) | efforts, screams, animals, monsters, cute creatures: size from formants |
 
 ## Mixing to loudness targets (LUFS and true peak)
 

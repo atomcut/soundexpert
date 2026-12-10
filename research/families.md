@@ -88,6 +88,107 @@ Evidence behind `skills/soundexpert/references/families/` and
 - Gesture sound following controller velocity: interactive audio practice
   (parameter mapping; Hunt & Wanderley 2002 on mapping).
 
+## Liquids
+
+- **Minnaert resonance.** f = (1/2πr)·√(3γp₀/ρ); for air in water at
+  1 atm (γ = 1.4, p₀ = 101 325 Pa, ρ = 1000 kg/m³) f·r ≈ 3.26–3.28 m·Hz
+  (Minnaert 1933; Leighton, *The Acoustic Bubble* 1994). f ∝ √p₀ with depth.
+- **Damping and chirp.** van den Doel, "Physically-based models for liquid
+  sounds" (ACM TAP 2005): decay d = 0.13 f + 0.0072 f^1.5 s⁻¹ (viscous,
+  thermal, radiation), rising pitch f(t) = f₀(1 + ξ d t), ξ ≈ 0.1. Used by
+  `synth.bubble`.
+- **Drop entrainment.** Regular entrainment occurs in a narrow band of
+  drop diameter and impact speed (Pumphrey & Elmore 1990, J. Fluid Mech.;
+  Prosperetti & Oguz 1993, Annu. Rev. Fluid Mech.).
+- **Filling vessels.** Listeners track the rising air-column resonance and
+  can judge time-to-full (Cabe & Pittenger 2000, J. Exp. Psych. HPP).
+  Quarter-wave column f = c/(4 L_air) plus ≈ 0.6 a end correction.
+- **Sloshing.** Linear first mode of a rectangular tank:
+  ω² = (πg/L) tanh(πh/L) (Ibrahim, *Liquid Sloshing Dynamics* 2005).
+- **Rain.** Terminal velocities by drop size: Gunn & Kinzer 1949,
+  J. Meteorol.
+- **Kettles.** Sub-cooled boiling noise from collapsing vapour bubbles
+  peaks before the boil (Aljishi & Tatarkiewicz 1991, Am. J. Phys.).
+
+## Fire
+
+- **Puffing.** Buoyant diffusion flames puff at f ≈ 1.5 D^−1/2 Hz over
+  ~0.03–50 m pool diameters (Cetegen & Ahmed 1993, Combust. Flame; similar
+  fits by Hamins et al. 1992). `synth.r_fire` modulates roar and crackle
+  density at this rate; tested to ±0.4 Hz.
+- **Combustion noise.** Broadband, low-frequency, from unsteady heat
+  release (Strahle 1978, Prog. Energy Combust. Sci.).
+- **Crackle.** Burst sizes in crackling systems follow power laws (Sethna,
+  Dahmen & Myers 2001, Nature); the synth draws Pareto(α = 1.5) amplitudes
+  and thins a Poisson process by the puffing envelope.
+- Procedural fire layers (roar, crackle, hiss): Farnell, *Designing
+  Sound* 2010.
+
+## Electricity
+
+- **Hum.** Magnetostriction at 2× mains and harmonics (IEC 60076-10,
+  transformer sound levels).
+- **Arc buzz.** A discharge radiates sound ∝ d(power)/dt (the plasma or
+  "singing arc" loudspeaker; Bastien 1987, J. Phys. D). An AC arc
+  re-ignites each current zero → fundamental 2× mains; `synth.r_arc`
+  differentiates √|sin| conductance and is tested at 120 Hz for 60 Hz mains.
+- **Breakdown.** ≈ 3 MV/m in air at 1 atm (Paschen curve, mm gaps).
+- **Thunder.** Few 1969 (J. Geophys. Res.): spectrum and channel-length
+  rumble; Rakov & Uman, *Lightning* 2003.
+- **Welding.** Short-circuit (dip) transfer 20–200 shorts/s: AWS *Welding
+  Handbook*.
+- **Dispersion chirp.** Bending-wave phase speed ∝ √f in thin plates and
+  wires (Cremer, Heckl, Petersson, *Structure-Borne Sound*).
+
+## Vehicles
+
+- **Firing frequency.** 4-stroke: n_cyl × rpm/120; 2-stroke: n_cyl ×
+  rpm/60; half engine orders from cylinder-to-cylinder variation (Heywood,
+  *Internal Combustion Engine Fundamentals* 1988). Tested: 4 cyl at
+  3000 rpm → 100 Hz period; imbalance adds 75 Hz half-order content
+  absent from an even engine.
+- **Exhaust.** Quarter-wave pipe modes with hot-gas sound speed
+  c = 20.05 √T (T ≈ 620 K → ≈ 500 m/s) (Munjal, *Acoustics of Ducts and
+  Mufflers* 2014).
+- **Tyre–road noise.** Dominates above ≈ 40–50 km/h for cars; spectrum
+  peak 700–1300 Hz; tread impact at v/pitch (Sandberg & Ejsmont, *Tyre/Road
+  Noise Reference Book* 2002).
+- **AVAS.** UNECE R138 (≤ 20 km/h), US FMVSS 141 (≤ 30 km/h).
+- **Rotors.** Blade-pass and blade–vortex-interaction slap (Leishman,
+  *Principles of Helicopter Aerodynamics* 2006).
+
+## Footsteps and cloth
+
+- **Cadence.** ≈ 100 steps/min marks moderate walking; typical adult
+  100–120 (Tudor-Locke et al. 2019, Br. J. Sports Med.); running 150–180
+  (Heiderscheit et al. 2011, Med. Sci. Sports Exerc.).
+- **Phases.** Loading response (heel strike → foot flat) ≈ 0–10 % of the
+  gait cycle (Perry & Burnfield, *Gait Analysis* 2010) → 60–110 ms at
+  walking cadence; the synth default is 70 ms.
+- **Variability.** Stride-interval CV 2–3 % in healthy adults (Hausdorff
+  et al. 1995, J. Appl. Physiol.).
+- **Force.** Vertical ground reaction ≈ 1.1–1.3 BW walking, 2–3 BW running
+  (Cavanagh & Lafortune 1980, J. Biomech.).
+- **Perception.** Listeners recover walker gender, shoe and surface from
+  footsteps (Li, Logan & Pastore 1991, JASA).
+- **Granular surfaces.** Stochastic particle models (Cook 1997, PhISM).
+- **Friction and creak.** Stick-slip mechanics (Akay 2002, JASA).
+
+## Creatures and vocals
+
+- **Source-filter.** Fant 1960. Glottal pulse: Rosenberg 1971 (JASA);
+  formant cascade: Klatt 1980 (JASA). `synth.r_voice` uses both.
+- **Formants and size.** Uniform tube F_n = (2n−1)c/(4L); formant
+  dispersion predicts body size (Fitch 1997, JASA; Reby & McComb 2003,
+  Anim. Behav.); humans hear size from vocal-tract length (Smith, Patterson
+  et al. 2005, JASA). Vowel targets: Peterson & Barney 1952.
+- **f0 ranges.** Titze, *Principles of Voice Production* 1994.
+- **Nonlinear phenomena.** Fitch, Neubauer & Herzel 2002 (Anim. Behav.);
+  scream roughness 30–150 Hz (Arnal et al. 2015, Curr. Biol.).
+- **Motivation-structural rules.** Morton 1977 (Am. Nat.).
+- **Infrasound.** Elephant rumbles by flow-induced fold vibration (Herbst
+  et al. 2012, Science). Cricket chirp rate vs temperature: Dolbear 1897.
+
 ## Validation done for 0.2.0
 
 - `se.py synth` tests: every recipe peaks at −1 dBFS; the sync contact is
@@ -97,3 +198,13 @@ Evidence behind `skills/soundexpert/references/families/` and
 - Eval case `gun-reload` designed only from `families/` + `synth`:
   hit_recall 1.0, both contacts within one frame (leading), loudness error
   0.1 LU, licence completeness 1.0.
+
+## Validation added with the liquids … creatures families
+
+- `se.py synth` tests: bubble rings at 3.26/r (±2 %) and decays at van den
+  Doel's d (±0.03 ratio); pour column energy moves from c/(4L·0.9) early to
+  the high column late; fire envelope peaks at 1.5/√D; AC arc period =
+  1/(2 × mains); engine period = 120/(n_cyl × rpm) and imbalance adds
+  half-order lines; footsteps keep 60/cadence with heel ≥ 1.5× forefoot and
+  hard soles brighter than soft; nylon brighter than wool; voice period
+  1/f0, F1 ≥ 10 dB over the F1–F2 valley at 17.5 cm and at 35 cm.

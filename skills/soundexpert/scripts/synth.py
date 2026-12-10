@@ -786,6 +786,426 @@ def r_scroll(rng, p):
     return sig, sig, times[0], {"notches": [round(x, 4) for x in times]}
 
 
+# --------------------------------------------------------------- liquids
+
+def minnaert_hz(r_m):
+    """Minnaert resonance of an air bubble in water at 1 atm:
+    f = sqrt(3 gamma p0 / rho) / (2 pi r) ~ 3.26 / r  (r in metres)."""
+    return 3.26 / max(r_m, 1e-5)
+
+
+def bubble_damping(f):
+    """Bubble decay rate d (1/s), van den Doel 2005: viscous + thermal + radiation."""
+    return 0.13 * f + 0.0072 * f ** 1.5
+
+
+def bubble(out, t_s, r_m, amp=1.0, rise=0.1):
+    """One bubble: sin(2 pi f(t) t) e^(-d t), f(t) = f0 (1 + rise d t): pitch rises as it nears the surface."""
+    f0 = minnaert_hz(r_m)
+    d = bubble_damping(f0)
+    i0 = int(round(t_s * SR))
+    ph = 0.0
+    for k in range(int(7.0 / d * SR)):
+        i = i0 + k
+        if i >= len(out):
+            break
+        t = k / SR
+        ph += TAU * f0 * (1 + rise * d * t) / SR
+        if i >= 0:
+            out[i] += amp * math.sin(ph) * math.exp(-d * t)
+    return f0, d
+
+
+def r_drip(rng, p):
+    """Drop into water: splash click on contact, then the entrained bubble rings (Minnaert) a few ms later."""
+    t0 = 0.005
+    r0 = p["radius_mm"] / 1000.0
+    times, t = [], t0
+    for _ in range(max(1, int(p["count"]))):
+        times.append(t)
+        t += (1.0 / max(p["rate_hz"], 0.1)) * (1 + p["jitter"] * (rng.random() * 2 - 1))
+    longest = 7.0 / bubble_damping(minnaert_hz(r0 * (1 + p["jitter"])))
+    dur = times[-1] + p["pinch_ms"] / 1e3 + longest + 0.03
+    out = zeros(dur)
+    for k, tk in enumerate(times):
+        r = r0 if k == 0 else r0 * (1 + p["jitter"] * (rng.random() * 2 - 1))
+        if p["splash"] > 0:
+            sp = svf(white(rng, ns(0.004)), 3000, 0.7, "hp")
+            add(out, [v * math.exp(-i / SR * 900) for i, v in enumerate(sp)], tk, p["splash"])
+        bubble(out, tk + p["pinch_ms"] / 1e3, r, 1.0 if k == 0 else rng.uniform(0.6, 0.95), p["rise"])
+    return out, out, t0, {"drips": [round(x, 4) for x in times], "bubble_hz": round(minnaert_hz(r0), 1)}
+
+
+def column_hz(length_m, fill):
+    """Air column above the liquid: quarter-wave tube closed at the surface, f = c / (4 L (1 - fill))."""
+    return C_AIR / (4 * max(length_m * (1 - fill), 0.01))
+
+
+def r_pour(rng, p):
+    """Pouring into a vessel: stream turbulence and bubbles excite the air column above the liquid,
+    whose resonance rises as the vessel fills (the 'glug to whistle' everyone recognises)."""
+    dur = p["duration"]
+    n_on = ns(dur)
+    n = ns(dur + 0.3)
+    Lm = p["vessel_cm"] / 100.0
+    fill = lambda u: p["fill0"] + (p["fill1"] - p["fill0"]) * min(max(u, 0.0), 1.0)
+    flow = lambda t: env_smooth(t / 0.12) * (1 - env_smooth((t - (dur - 0.15)) / 0.15))
+    fcol = [column_hz(Lm, fill(i / n_on)) for i in range(n)]
+    src = white(rng, n)
+    src = [v * flow(i / SR) for i, v in enumerate(src)]
+    stream = svf(src, fcol, p["q"], "bp")
+    bub = [0.0] * n
+    rmin, rmax = p["r_min_mm"] / 1e3, p["r_max_mm"] / 1e3
+    t, nb = 0.0, 0
+    while p["bubbles"] > 0:
+        t += rng.expovariate(p["bubbles"])
+        if t >= dur:
+            break
+        r = rmin * (rmax / rmin) ** rng.random()  # log-uniform radii
+        bubble(bub, t, r, flow(t) * (0.4 + 0.6 * r / rmax), 0.1)
+        nb += 1
+    bubc = svf(bub, fcol, p["q"], "bp")
+    out = mixl((stream, p["stream"]), (bub, 0.35), (bubc, 0.8))
+    return out, out, 0.0, {"column_hz": [round(column_hz(Lm, p["fill0"]), 1), round(column_hz(Lm, p["fill1"]), 1)],
+                           "bubbles": nb}
+
+
+# --------------------------------------------------------------- fire
+
+def r_fire(rng, p):
+    """Fire: low roar from buoyant turbulence, puffing at f = 1.5 / sqrt(D) Hz (Cetegen & Ahmed 1993),
+    gas hiss, and crackle: Poisson pops with power-law sizes (crackling noise), denser on flare-ups."""
+    dur = p["duration"]
+    n = ns(dur)
+    D = max(p["size"], 0.02)
+    fp = 1.5 / math.sqrt(D)
+    blk = 64
+    nb = n // blk + 2
+    jit = ou(rng, nb, 1.0 * SR / blk, 0.12)
+    ph, eb = 0.0, []
+    for j in range(nb):
+        ph += TAU * fp * (1 + jit[j]) * blk / SR
+        eb.append(1 + 0.6 * math.sin(ph))
+    env = upsample(eb, blk, n)
+    slow = upsample([math.exp(x) for x in ou(rng, nb, 1.5 * SR / blk, 0.25)], blk, n)
+    roar = svf(svf(pink(rng, n), min(2000.0, 220 / math.sqrt(D)), 0.7, "lp"), 30, 0.7, "hp")
+    out = [roar[i] * env[i] * slow[i] * 3.0 * p["roar"] for i in range(n)]
+    if p["hiss"] > 0:
+        hs = svf(white(rng, n), 3500, 0.7, "hp")
+        for i in range(n):
+            out[i] += hs[i] * 0.08 * p["hiss"] * env[i] * slow[i]
+    pops, t = [], 0.0
+    rate = p["crackle"] * 8.0
+    ec = [0.0] * n
+    while rate > 0:
+        t += rng.expovariate(rate * 1.6)
+        if t >= dur - 0.005:
+            break
+        if rng.random() * 1.6 > env[int(t * SR)]:
+            continue  # thinning: pop rate follows the flicker
+        a = min(10.0, rng.paretovariate(1.5))
+        L = max(4, int(SR * (0.0002 + 0.0003 * a)))
+        i0 = int(t * SR)
+        for k in range(L):
+            if i0 + k < n:
+                ec[i0 + k] += a * (rng.random() * 2 - 1) * math.sin(math.pi * k / L) * math.exp(-4.0 * k / L)
+        pops.append(round(t, 4))
+    if pops:
+        ec = svf(ec, 900, 0.7, "hp")
+        out = mixl((out, 1.0), (ec, 0.25))
+    return out, out, 0.0, {"flicker_hz": round(fp, 3), "pops": pops}
+
+
+# --------------------------------------------------------------- electricity
+
+def spark(out, t, amp, rng):
+    """Spark discharge: ~20 us current pulse (crack), the expanding channel's N-wave, a short sizzle."""
+    i0 = int(round(t * SR))
+    m = max(4, int(SR * 0.00025))
+    for k in range(m):
+        if 0 <= i0 + k < len(out):
+            out[i0 + k] += amp * (1 - 2 * k / m)
+    sz = svf(white(rng, ns(0.04)), 4500, 0.6, "bp")
+    add(out, [v * 0.35 * amp * math.exp(-i / SR * 90) for i, v in enumerate(sz)], t + 0.0003)
+
+
+def r_arc(rng, p):
+    """Electric arc. AC arc: conductance follows |i| and the arc re-ignites at every current zero, so the
+    radiated pressure ~ dP/dt repeats at 2 x mains (plasma-speaker principle). Spark: discharge clicks.
+    Ladder (Jacob's ladder): buzz grows with arc length, breaks at the top, re-strikes at the bottom."""
+    dur = p["duration"]
+    n = ns(dur)
+    f = p["mains"]
+    out = [0.0] * n
+    marks = {"buzz_hz": 2 * f}
+    if p["mode"] in ("buzz", "ladder"):
+        nz = svf(white(rng, n), 2500, 0.5, "bp")
+        cyc = max(p["cycle_s"], 0.2)
+        prev = 0.0
+        strikes = []
+        for i in range(n):
+            t = i / SR
+            lvl = 1.0
+            if p["mode"] == "ladder":
+                u = (t % cyc) / cyc
+                if i and (t - 1 / SR) % cyc > t % cyc:
+                    strikes.append(round(t, 4))
+                lvl = 0.0 if u > 0.92 else 0.25 + 0.75 * u / 0.92
+            g = math.sqrt(abs(math.sin(TAU * f * t))) * (1 + p["noise"] * nz[i]) * lvl
+            out[i] = (g - prev) * SR / (TAU * f * 20)
+            prev = g
+        out = svf(out, 40, 0.7, "hp")
+        if p["mode"] == "ladder":
+            for s in [0.0] + strikes:
+                spark(out, s + 0.001, 0.8, rng)
+            marks["strikes"] = [0.001] + [round(s + 0.001, 4) for s in strikes]
+        return out, out, 0.001 if p["mode"] == "ladder" else 0.0, marks
+    t, times = 0.01, []
+    while t < dur - 0.05:
+        times.append(round(t, 4))
+        t += rng.expovariate(max(p["rate"], 0.1))
+    for k, tk in enumerate(times):
+        spark(out, tk, 1.0 if k == 0 else rng.uniform(0.3, 0.85), rng)
+    marks["strikes"] = times
+    return out, out, times[0], marks
+
+
+# --------------------------------------------------------------- vehicles
+
+def modal(exc, modes):
+    """Two-pole resonators: modes = [(f Hz, gain, amplitude decay rate 1/s)]."""
+    out = [0.0] * len(exc)
+    for f, a, d in modes:
+        if f >= 0.45 * SR:
+            continue
+        w = TAU * f / SR
+        r = math.exp(-d / SR)
+        c, r2, g = 2 * r * math.cos(w), r * r, a * math.sin(w)
+        y1 = y2 = 0.0
+        for i, v in enumerate(exc):
+            y = g * v + c * y1 - r2 * y2
+            y2, y1 = y1, y
+            out[i] += y
+    return out
+
+
+def r_engine(rng, p):
+    """Piston engine: exhaust pulses at the firing rate cylinders x rpm / 120 (4-stroke; / 60 for
+    2-stroke) through the exhaust pipe's quarter-wave resonances (hot gas c ~ 500 m/s) and a muffler.
+    Uneven cylinders (wear, cross-plane V8 banks) add half-order content: the burble."""
+    dur = p["duration"]
+    n = ns(dur)
+    cyl = max(1, int(p["cylinders"]))
+    strokes = 2 if int(p["strokes"]) == 2 else 4
+    r0 = max(p["rpm"], 60.0)
+    r1 = p["rpm_end"] if p["rpm_end"] > 0 else r0
+    cycles = lambda rpm: rpm / 60.0 / (strokes / 2.0)  # engine cycles per second
+    var = [1 + p["uneven"] * (rng.random() * 2 - 1) for _ in range(cyl)]
+    exc = [0.0] * (n + ns(0.01))
+    ph, nxt = 0.0, 0
+    load = min(max(p["load"], 0.0), 1.0)
+    for i in range(n):
+        rpm = r0 * (r1 / r0) ** (i / n)
+        while ph * cyl >= nxt:
+            fr = cycles(rpm) * cyl
+            L = max(8, int(SR * min(0.004, (0.45 - 0.25 * load) / fr)))
+            a = var[nxt % cyl] * (0.5 + 0.5 * load)
+            for k in range(L):
+                x = k / L
+                exc[i + k] += a * math.sin(math.pi * x) ** 2 * (1 - x)  # blow-down: fast rise, slower fall
+            nxt += 1
+        ph += cycles(rpm) / SR
+    exc = exc[:n]
+    c_hot = 500.0
+    f_pipe = c_hot / (4 * max(p["pipe_m"], 0.1))
+    pipe = modal(exc, [((2 * k - 1) * f_pipe, 1.0 / k, math.pi * (2 * k - 1) * f_pipe / 6.0) for k in range(1, 7)])
+    direct = svf(exc, 250 + 2500 * load, 0.7, "lp")
+    out = mixl((direct, 1.0), (pipe, 0.25))
+    if p["mech"] > 0:
+        mech = svf(white(rng, n), 3200, 1.0, "bp")
+        for i in range(n):
+            out[i] += p["mech"] * 0.15 * mech[i] * (0.4 + abs(exc[i]))
+    if p["intake"] > 0:
+        it = svf(pink(rng, n), 900, 0.7, "lp")
+        for i in range(n):
+            out[i] += p["intake"] * 0.2 * it[i] * (r0 * (r1 / r0) ** (i / n)) / 6000.0
+    fr0, fr1 = cycles(r0) * cyl, cycles(r1) * cyl
+    return out, out, 0.0, {"firing_hz": [round(fr0, 2), round(fr1, 2)], "pipe_hz": round(f_pipe, 1),
+                           "half_order_hz": round(cycles(r0) if strokes == 4 else cycles(r0) / 2, 2)}
+
+
+# --------------------------------------------------------------- footsteps and cloth
+
+SURFACES = {  # modal floor (material, size, damp) or granular (centre Hz, grains/s, cluster s, grain ms)
+    "concrete": dict(body=("concrete", 3.0, 1.0), thump=0.3),
+    "wood":     dict(body=("wood", 3.5, 1.0), thump=1.0),
+    "tile":     dict(body=("ceramic", 4.0, 3.0), thump=0.2),
+    "metal":    dict(body=("steel", 6.0, 2.5), thump=0.4),
+    "gravel":   dict(grain=(3500, 900, 0.09, 0.6), thump=0.2),
+    "snow":     dict(grain=(1200, 2500, 0.16, 1.2), thump=0.1),
+    "grass":    dict(grain=(5000, 1500, 0.12, 0.8), thump=0.05),
+}
+SHOES = {"hard": 0.4e-3, "heel": 0.15e-3, "soft": 2.5e-3, "bare": 4e-3}  # sole contact time
+
+
+def r_steps(rng, p):
+    """Footsteps: heel strike then toe roll-down heel_toe_ms later, one step every 60/cadence s with
+    ~2 % stride variability. Shoe sets the contact time (brightness); surface rings (modal) or
+    crunches (grain cloud)."""
+    surf = SURFACES.get(p["surface"], SURFACES["concrete"])
+    tau = SHOES.get(p["shoe"], SHOES["hard"])
+    period = 60.0 / max(p["cadence"], 20.0)
+    ht = p["heel_toe_ms"] / 1e3
+    t0 = 0.01
+    heels = []
+    t = t0
+    for _ in range(max(1, int(p["count"]))):
+        heels.append(t)
+        t += period * (1 + 0.02 * (rng.random() * 2 - 1))
+    dur = heels[-1] + ht + 0.6
+    n = ns(dur)
+    ef, es = zeros(dur), zeros(dur)
+    out = [0.0] * n
+    sole = None
+    if p["shoe"] in ("hard", "heel"):
+        sole = Body("plastic", 1.2 if p["shoe"] == "hard" else 0.5, 3.0, rng, modes=5)
+    for k, th in enumerate(heels):
+        v = p["weight"] * (1.0 if k == 0 else rng.uniform(0.85, 0.98))
+        contact(ef, th, v, tau, rng, 0.2)
+        contact(ef, th + ht, v * 0.45, tau * 1.3, rng, 0.2)
+        if sole:
+            contact(es, th, v, sole.tau * 0.5, rng)
+            contact(es, th + ht, v * 0.3, sole.tau * 0.5, rng)
+        if p["shoe"] == "bare":
+            sl = svf(white(rng, ns(0.012)), 1500, 0.8, "bp")
+            add(out, [x * 0.04 * v * math.exp(-i / SR * 300) for i, x in enumerate(sl)], th)
+        if p["scuff"] > 0:
+            friction(ef, th + ht + 0.01, 0.06, lambda u: 1 - u, rng, 0.004 * p["scuff"])
+        if surf.get("thump"):
+            add(out, sine_burst(95, 55, 0.08, 40, 0.004 * surf["thump"] * v), th)
+        if "grain" in surf:
+            fc, rate, cl, gms = surf["grain"]
+            for t_on, a_on, c_len in ((th, v, cl), (th + ht, v * 0.6, cl * 0.6)):
+                g = grains(rng, ns(c_len), lambda u: rate * (1 - u) ** 1.5, gms, lambda u: a_on * 0.05 * (1 - u))
+                add(out, svf(g, fc, 0.8, "bp"), t_on)
+    if "body" in surf:
+        m, size, damp = surf["body"]
+        floor = Body(m, size, damp, rng, modes=7)
+        out = mixl((out, 1.0), (floor.ring(ef), 1.0))
+    else:
+        out = mixl((out, 1.0), (svf(ef, 400, 0.7, "lp"), 0.02))
+    if sole:
+        out = mixl((out, 1.0), (sole.ring(es), 0.6))
+    return out, out, heels[0], {"heels": [round(x, 4) for x in heels], "toes": [round(x + ht, 4) for x in heels],
+                                "step_s": round(period, 4)}
+
+
+FABRICS = {  # rustle band centre Hz, Q, grain ms, grains/s at full speed, level
+    "silk":    (6500, 0.9, 0.8, 1600, 0.5),
+    "nylon":   (5000, 0.8, 1.2, 1400, 1.0),
+    "cotton":  (2800, 0.7, 2.0, 900, 0.9),
+    "denim":   (2000, 0.7, 2.5, 700, 1.0),
+    "wool":    (1100, 0.6, 3.5, 500, 0.7),
+    "leather": (1600, 0.7, 2.0, 300, 0.5),
+}
+
+
+def r_cloth(rng, p):
+    """Cloth movement: fabric-on-fabric friction as a grain cloud whose density and level follow limb
+    speed; the fabric's weave sets the band. Leather adds stick-slip creak (pulse rate ~ speed)."""
+    fc, q, gms, dens, lvl = FABRICS.get(p["fabric"], FABRICS["cotton"])
+    t0, D = 0.01, p["duration"]
+    n = ns(D + 0.05)
+    speed = lambda u: math.sin(math.pi * min(max(u, 0.0), 1.0)) ** 1.5
+    g = grains(rng, ns(D), lambda u: 10 + dens * p["speed"] * speed(u), gms, lambda u: 0.1 * lvl * speed(u))
+    out = [0.0] * n
+    add(out, svf(g, fc, q, "bp"), t0)
+    if p["fabric"] == "leather":
+        e = [0.0] * n
+        ph = 0.0
+        for i in range(ns(D)):
+            v = speed(i / ns(D)) * p["speed"]
+            ph += (20 + 110 * v) / SR
+            if ph >= 1.0 and v > 0.1:
+                ph -= 1.0
+                contact(e, t0 + i / SR, v * rng.uniform(0.7, 1.0), 2e-4, rng)
+            ph = ph % 1.0 if v <= 0.1 else ph
+        out = mixl((out, 1.0), (Body("plastic", 1.6, 2.5, rng, modes=5).ring(e), 0.5))
+    peak = t0 + D / 2
+    return out, out, peak, {"start": t0, "peak": round(peak, 4), "end": round(t0 + D, 4)}
+
+
+# --------------------------------------------------------------- voices and creatures
+
+VOWELS = {  # Peterson & Barney 1952, adult male F1-F3 Hz (17.5 cm tract); scaled by 17.5 / tract_cm
+    "a": (730, 1090, 2440), "e": (530, 1840, 2480), "i": (270, 2290, 3010),
+    "o": (570, 840, 2410), "u": (300, 870, 2240),
+}
+
+
+def formants(tract_cm, vowel="neutral"):
+    """Uniform tube closed at the glottis: F_n = (2n - 1) c / (4 L); vowels scale Peterson & Barney."""
+    L = max(tract_cm, 2.0) / 100.0
+    neutral = [(2 * k - 1) * C_AIR / (4 * L) for k in range(1, 6)]
+    if vowel in VOWELS:
+        s = 17.5 / max(tract_cm, 2.0)
+        return [f * s for f in VOWELS[vowel]] + neutral[3:]
+    return neutral
+
+
+def r_voice(rng, p):
+    """Source-filter voice (human effort, creature): Rosenberg glottal pulses at f0 through a cascade of
+    formant resonators set by vocal-tract length (formant spacing c / 2L ~ body size). Roughness adds
+    jitter and period doubling (subharmonic growl); breath adds aspiration through the same tract."""
+    dur = p["duration"]
+    t0 = 0.005
+    n = ns(dur + t0)
+    f0a = max(p["f0"], 10.0)
+    f0b = p["f0_end"] if p["f0_end"] > 0 else f0a
+    fs = formants(p["tract_cm"], p["vowel"])
+    bws = [60, 90, 120, 180, 250]
+    src = [0.0] * n
+    rough = min(max(p["rough"], 0.0), 1.0)
+    x, prev, per, amp, k_per = 0.0, 0.0, 0, 1.0, 0
+    jit = 1.0
+    i0 = ns(t0)
+    for i in range(i0, n):
+        u = (i - i0) / max(1, n - i0)
+        f = f0a * (f0b / f0a) ** u * jit
+        x += f / SR
+        if x >= 1.0:
+            x -= 1.0
+            k_per += 1
+            jit = 1 + 0.03 * rough * (rng.random() * 2 - 1)
+            amp = (1 + 0.6 * rough * (1 if k_per % 2 else -1)) * (1 + 0.1 * rough * (rng.random() * 2 - 1))
+        if x < 0.4:
+            g = 0.5 * (1 - math.cos(math.pi * x / 0.4))
+        elif x < 0.56:
+            g = math.cos(math.pi * (x - 0.4) / 0.32)
+        else:
+            g = 0.0
+        g *= amp
+        e = min(1.0, (i - i0) / (0.04 * SR)) * min(1.0, (n - i) / (0.12 * SR))
+        src[i] = (g - prev) * e  # lip radiation: derivative
+        prev = g
+        if p["breath"] > 0:
+            src[i] += p["breath"] * 0.02 * (rng.random() * 2 - 1) * (0.3 + g) * e
+    y = src
+    for F, B in zip(fs, bws):  # Klatt cascade resonators, unity gain at DC
+        if F >= 0.45 * SR:
+            continue
+        C = -math.exp(-TAU * B / SR)
+        Bc = 2 * math.exp(-math.pi * B / SR) * math.cos(TAU * F / SR)
+        A = 1 - Bc - C
+        out, y1, y2 = [0.0] * n, 0.0, 0.0
+        for i, v in enumerate(y):
+            yy = A * v + Bc * y1 + C * y2
+            y2, y1 = y1, yy
+            out[i] = yy
+        y = out
+    return y, y, t0, {"f0": [round(f0a, 2), round(f0b, 2)], "formants_hz": [round(F, 1) for F in fs]}
+
+
 # --------------------------------------------------------------- registry
 
 P = lambda default, doc: (default, doc)  # noqa: E731
@@ -852,9 +1272,40 @@ RECIPES = {
     "snap": (r_snap, "Snap-to / magnetic dock: rising pull into a click.", "UIClick", dict()),
     "scroll": (r_scroll, "Scroll-wheel detents with momentum.", "UIMvmt / CMPTMisc", dict(
         notches=P(12, "max notches"), rate_hz=P(25.0, "initial notches/s"), momentum_s=P(0.5, "slow-down time constant"))),
+    "drip": (r_drip, "Drop into water: splash click + Minnaert bubble (f = 3.26 / r).", "WATRDrip / LIQBubl", dict(
+        radius_mm=P(3.0, "bubble radius mm: 1 -> 3.3 kHz, 3 -> 1.1 kHz, 6 -> 540 Hz"), count=P(1, "drips"),
+        rate_hz=P(2.0, "drips per s"), jitter=P(0.15, "radius and timing spread"), rise=P(0.1, "pitch rise 0..0.2"),
+        splash=P(0.3, "contact click level"), pinch_ms=P(4.0, "contact -> bubble pinch-off ms"))),
+    "pour": (r_pour, "Pour into a vessel: air-column pitch rises as it fills, plus bubbles.", "WATRPour / FOODPour", dict(
+        duration=P(3.0, "s"), vessel_cm=P(25.0, "height of the vessel's air column when empty"),
+        fill0=P(0.1, "start fill 0..1"), fill1=P(0.85, "end fill 0..1"), bubbles=P(40.0, "bubbles per s"),
+        r_min_mm=P(1.0, "smallest bubble mm"), r_max_mm=P(5.0, "largest bubble mm"), stream=P(0.5, "stream noise level"),
+        q=P(6.0, "column resonance Q"))),
+    "fire": (r_fire, "Fire: roar puffing at 1.5/sqrt(D) Hz, gas hiss, power-law crackle. Loopable.", "FIREBurn / FIRECrkl", dict(
+        size=P(0.5, "flame base diameter m (candle 0.02, campfire 0.5, house 5)"), crackle=P(1.0, "pop density 0..3"),
+        hiss=P(0.3, "gas hiss 0..1"), roar=P(1.0, "roar level"), duration=P(4.0, "s"))),
+    "arc": (r_arc, "Electric arc: AC buzz at 2x mains, sparks, or a Jacob's ladder. Loopable (buzz).", "ELECArc / ELECSprk / ELECBuzz", dict(
+        mode=P("buzz", "buzz|spark|ladder"), mains=P(50, "50|60 Hz (buzz = 2x)"), noise=P(0.6, "plasma turbulence 0..1"),
+        rate=P(6.0, "sparks per s (spark)"), cycle_s=P(1.2, "climb time (ladder)"), duration=P(1.5, "s"))),
+    "engine": (r_engine, "Piston engine: firing rate = cylinders x rpm / 120, exhaust pipe, burble. Loopable.", "VEHCar / MOTRComb / VEHMoto", dict(
+        cylinders=P(4, "cylinders"), rpm=P(2400.0, "rpm (idle 700-900)"), rpm_end=P(0.0, "rpm at the end, 0 = steady"),
+        strokes=P(4, "4|2"), load=P(0.5, "throttle 0..1: brightness"), uneven=P(0.15, "cylinder imbalance 0..1 (burble)"),
+        pipe_m=P(1.5, "exhaust length m"), mech=P(0.15, "valve-train / mechanical 0..1"), intake=P(0.2, "intake noise 0..1"),
+        duration=P(2.0, "s"))),
+    "steps": (r_steps, "Footsteps: heel + toe per step at a cadence, shoe and surface.", "FEETHmn / FOLYFeet", dict(
+        count=P(4, "steps"), cadence=P(110.0, "steps/min: stroll 90, walk 110, brisk 130, run 170"),
+        surface=P("concrete", "|".join(SURFACES)), shoe=P("hard", "|".join(SHOES)), weight=P(1.0, "body weight scale"),
+        heel_toe_ms=P(70.0, "heel -> forefoot ms (walk 60-100, run 0-20)"), scuff=P(0.2, "toe-off scuff 0..1"))),
+    "cloth": (r_cloth, "Cloth movement: friction grains following limb speed; fabric sets the band.", "FOLYClth / CLOTHMvmt / LETHRCreak", dict(
+        fabric=P("cotton", "|".join(FABRICS)), duration=P(0.6, "movement s"), speed=P(1.0, "limb speed scale"))),
+    "voice": (r_voice, "Source-filter voice: glottal pulses at f0 through formants set by tract length.", "VOXEfrt / CREABeast / CREAMnstr", dict(
+        f0=P(120.0, "pitch Hz (man 85-155, woman 165-255, lion 50-150)"), f0_end=P(0.0, "pitch at the end, 0 = steady"),
+        tract_cm=P(17.5, "vocal tract cm: child 12, man 17.5, large dog 25, big creature 40-120"),
+        vowel=P("neutral", "neutral|a|e|i|o|u"), rough=P(0.0, "jitter + period doubling 0..1 (growl)"),
+        breath=P(0.1, "aspiration 0..1"), duration=P(0.8, "s"))),
 }
 
-LOOPABLE = {"motor", "conveyor", "hum", "wind", "press"}
+LOOPABLE = {"motor", "conveyor", "hum", "wind", "press", "fire", "engine", "arc"}
 
 
 # --------------------------------------------------------------- render

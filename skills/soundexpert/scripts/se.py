@@ -1264,6 +1264,8 @@ exit 0 if loudness and true peak are in spec, 1 if not, 2 on error.""",
   se.py synth motor -o m.wav -p rpm=1450 -p teeth=32 -p spin_down=0 --loop
   se.py synth whoosh -o w.wav -p mode=swing -p speed=30 -p diameter=0.005 -p tone=0.6
   se.py synth drag -o d.wav -p duration=0.62           sync = the drop
+  se.py synth engine -o e.wav -p cylinders=8 -p rpm=900 -p rpm_end=5200 -p load=0.9
+  se.py synth voice -o v.wav -p f0=60 -p tract_cm=70 -p rough=0.7   creature roar
 every recipe is an exciter (Hertz contact pulse, friction, turbulence) driving a
 resonator (modal body with a material loss factor, or a moving filter), so the
 numbers mean physics: rpm -> mesh Hz, height -> bounce times, speed -> Doppler.
@@ -1326,7 +1328,7 @@ def build_parser():
     m.add_argument("--print-graph", action="store_true", help="print the ffmpeg filter graph to stderr")
     m.set_defaults(func=cmd_mix)
 
-    y = sub.add_parser("synth", help="physically-modelled procedural sound (mechanisms, machines, air, UI)", epilog=EPILOG["synth"], formatter_class=fmt)
+    y = sub.add_parser("synth", help="physically-modelled procedural sound (mechanisms, machines, air, UI, liquids, fire, electricity, engines, steps, voices)", epilog=EPILOG["synth"], formatter_class=fmt)
     y.add_argument("recipe", nargs="?", help="recipe name (see --list)")
     y.add_argument("-o", "--output", help="output WAV path")
     y.add_argument("-p", "--param", action="append", metavar="KEY=VALUE", help="recipe parameter (repeatable)")

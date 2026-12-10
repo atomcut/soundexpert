@@ -59,8 +59,8 @@ Use library words the model learned: `one-shot`, `impact`, `whoosh`, `braam`, `r
 | whoosh (heavy) | `Large heavy object swinging past the camera, deep low whoosh, rumbling air, cinematic` | 1.8 |
 | whoosh (transition) | `Short swoosh transition for a video cut, smooth air sweep with a soft tail, modern` | 1 |
 | ui click | `Soft plastic UI click, short subtle tick, clean mobile app button tap, isolated one-shot` | 0.5 |
-| ui confirm | `Positive UI notification, two quick rising bell tones, bright and friendly, clean, short` | 1 |
-| ui error | `Negative UI error sound, two descending muted synth tones, short, not harsh` | 0.8 |
+| ui confirm | `Soft rubber button pressed and seated firmly, a small warm click with a tiny cushioned thump, close, dry, no tones` | 0.6 |
+| ui error | `A plastic switch that will not engage, a short dull double knock, muted, close, dry, no tones` | 0.6 |
 | ui data / text-on | `Fast digital data chatter, tiny computer blips and ticks, text appearing on screen, clean` | 1.5 |
 | foley (hands) | `Close-up foley of hands picking up a set of keys from a wooden table, jingling, dry studio` | 2 |
 | foley (cloth) | `Leather jacket movement, a person turning quickly, creaking leather and cloth rustle, close-up, dry` | 2 |
@@ -70,8 +70,27 @@ Use library words the model learned: `one-shot`, `impact`, `whoosh`, `braam`, `r
 | riser | `Tension riser building over six seconds, rising synth and noise, accelerating pulse, ends abruptly at its peak` | 6 |
 | stinger | `Short cinematic horror stinger, dissonant string screech with a deep hit, ringing tail` | 3 |
 | braam | `Spacious braam suitable for high-impact movie trailer moments` (ElevenLabs' own example) | 4 |
-| design / magic | `Magical shimmer sparkle rising up, crystalline chimes and soft whoosh, fairy dust, bright` | 2 |
+| design / magic | `Soft airy shimmer rising, tiny glassy sparkles like fine sand on glass, gentle whoosh, no melody, no chimes` | 2 |
 | sequence (v3) | `Sword drawn from a metal scabbard, then clashing hard against another blade` | 3 |
+
+### Layered contacts: clean, satisfying, never annoying
+
+Write each prompt like an editor's brief to a foley recordist:
+`[one source] [material] [action], [mic distance], [room], [attack], [length/tail], [exclusions]`.
+One event per prompt. Stack the layers yourself. Ask for 0.5–1.0 s and trim. Use `prompt_influence` 0.6.
+Generate 3–4 takes per layer, keep the one with the cleanest transient and the shortest tail, and bank it.
+Never ask for tones, chimes or notes on an SFX. Sound effects are physical (`craft/satisfying.md`).
+
+A worked set for a slow-motion sword cut through a liquid-filled tube:
+
+| Layer | Prompt | s |
+|---|---|---|
+| edge | `A single thin katana blade swishing past very close, crisp high air, instant, very short, dry, no impact, no ring, no room` | 0.5 |
+| body | `A sharp knife slicing cleanly through a juicy ripe watermelon in one stroke, close mic, dry, wet crisp flesh tearing, no impact, short tail` | 0.8 |
+| ring | `A polished steel blade lightly resonating after a cut, faint metallic shimmer, close, dry, fades quickly, no hit` | 0.8 |
+| split | `A thin plastic drinking straw full of juice cut in half, a small wet pop and short spray, close, dry` | 0.6 |
+| splash | `Juice splashing and spraying outward from a cut fruit, many small droplets landing softly, close, dry, no impact` | 1 |
+| return | `Small water droplets dripping quickly into a glass that is already half full, soft, close, dry, no room` | 1 |
 
 ### Style append
 

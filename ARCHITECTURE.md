@@ -74,7 +74,8 @@ we do not invent categories.
 **Families** are the physics of one kind of sound — what excites it, what
 resonates, at what rates and decays: `mechanisms`, `firearms-handling`,
 `industrial`, `tools-satisfying`, `impacts`, `whoosh`, `wind`,
-`ui-interaction`, `desktop-gestures`. One file each in
+`ui-interaction`, `desktop-gestures`, `liquids`, `fire`, `electricity`,
+`vehicles`, `footsteps-cloth`, `creatures-vocals`. One file each in
 `references/families/`; a cue names its family in `cue.family`. Styles set
 the dials of a whole piece; families are reused across styles.
 
@@ -114,7 +115,7 @@ Inside an app with its own agent memory (AtomCut), the profile lives there.
 skills/soundexpert/
   SKILL.md                  the loop + router            (orchestrator)
   references/method/        01,02,03,05 → craft lane · 04 → sources lane · 06,07 → mix lane
-  references/craft/         theory, perception, sync science      (craft lane)
+  references/craft/         theory, perception, sync, satisfying  (craft lane)
   references/styles/        the style registry                    (craft lane)
   references/families/      physics of sound families             (craft lane)
   references/sources/       libraries, generators/, vocabulary, licensing, organising (sources lane)

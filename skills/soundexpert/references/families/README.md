@@ -1,4 +1,4 @@
-> Read when: a cue belongs to a family of sounds with its own physics (mechanisms, guns handled, machines, tools, impacts, whooshes, wind, UI, desktop gestures) — pick the one family file, read it, design from its numbers.
+> Read when: a cue belongs to a family of sounds with its own physics (mechanisms, guns handled, machines, tools, impacts, whooshes, wind, UI, desktop gestures, liquids, fire, electricity, vehicles, footsteps and cloth, creatures and voices) — pick the one family file, read it, design from its numbers.
 
 # Sound families
 
@@ -18,10 +18,15 @@ physics. Write the family id into `cue.family`.
 | `wind` | `wind.md` | breeze to gale, gusts, whistles, interiors, foliage; loops |
 | `ui-interaction` | `ui-interaction.md` | clicks, buttons, toggles, sliders, keys, scroll, notifications |
 | `desktop-gestures` | `desktop-gestures.md` | drag and drop, resize, window open/close/minimise, snap, cursor, zoom |
+| `liquids` | `liquids.md` | drips, pours, bubbles, fizz, boiling, splashes, sloshing, waves, underwater, mud |
+| `fire` | `fire.md` | candles to wildfires, ignition, crackle, torches, fireballs, sizzle, extinguishing |
+| `electricity` | `electricity.md` | hum, arcs, sparks, welding, Tesla coils, thunder, neon, power up/down, sci-fi energy |
+| `vehicles` | `vehicles.md` | engines from rpm, gears, exhaust, tyres, pass-bys, EVs, trucks, bikes, rotors, trains |
+| `footsteps-cloth` | `footsteps-cloth.md` | gait and cadence, shoe × surface, cloth passes by fabric, leather, gear jingle |
+| `creatures-vocals` | `creatures-vocals.md` | efforts, breaths, screams, animals, monsters, cute creatures, insects, wings: size from formants |
 
 Not yet written (use `impacts.md` + the nearest style until they exist):
-liquids and pours, fire, electricity and energy, vehicles and engines,
-footsteps and cloth, creatures and vocals, destruction at scale, magic.
+destruction at scale, magic.
 
 ## The physics kernel (every family uses it)
 
@@ -64,6 +69,16 @@ you search or generate; the brief's numbers become the sound's numbers.
   every component moves together; a fixed loop pitched up does not.
 - Pass-bys: Doppler f′ = f·c / (c + v_r), c = 343 m/s. At 30 m/s the pitch
   drops 3.0 semitones through the pass; level follows 1/r.
+- Firing and gait: engine firing f = cylinders × rpm / 120 (4-stroke);
+  footsteps every 60 / cadence s with 2–3 % spread. Rhythm from the body
+  or the crank, never from the edit.
+
+**Sources with their own pitch**
+- Bubbles: Minnaert f = 3.26 / r (r in m): 3 mm → 1.1 kHz.
+- Tubes and tracts: closed–open tube F_n = (2n − 1) c / (4L): a filling
+  glass, an exhaust pipe (c ≈ 500 m/s hot), a vocal tract (17.5 cm →
+  490, 1470, 2450 Hz). Longer = lower = bigger.
+- Flames puff at 1.5 / √D Hz; AC arcs and hum sit at 2 × mains.
 
 ## Why mechanisms satisfy (design to this)
 
@@ -87,7 +102,8 @@ you search or generate; the brief's numbers become the sound's numbers.
 - Recorded or library audio is the hero when the audience knows the object
   from life (a real gun, a real door). Search with the CatIDs in each family.
 - `scripts/se.py synth <recipe>` renders the physics above (mechanisms,
-  machines, air, UI) with exact sync points and named marks for every
+  machines, air, UI, bubbles and pours, fire, arcs, engines, footsteps,
+  cloth, source-filter voices) with exact sync points and named marks for every
   contact: `se.py synth --list`. Use it as the hero for stylised picture,
   UI, motion graphics and abstract machines; as a layer (transient,
   sweetener, sub) under recordings for realistic picture.

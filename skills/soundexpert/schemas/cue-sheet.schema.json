@@ -191,7 +191,7 @@
           },
           "family": {
             "type": "string",
-            "description": "Sound family id from references/families/ (mechanisms, firearms-handling, industrial, tools-satisfying, impacts, whoosh, wind, ui-interaction, screen-recording). The physics and anatomy this cue follows."
+            "description": "Sound family id from references/families/ (mechanisms, firearms-handling, industrial, tools-satisfying, impacts, whoosh, wind, ui-interaction, desktop-gestures, liquids, fire, electricity, vehicles, footsteps-cloth, creatures-vocals). The physics and anatomy this cue follows."
           },
           "anchor": {
             "oneOf": [
